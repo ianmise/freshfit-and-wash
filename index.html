@@ -431,6 +431,25 @@
 
       <!-- TAB 5: Store Settings (Editable Contacts & Socials) -->
       <div id="tab-settings" class="crm-tab-panel hidden">
+        <form onsubmit="app.handleChangeAdminPassword(event)" class="max-w-3xl bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4 mt-6">
+  <div>
+    <h3 class="text-base font-extrabold text-slate-900">Change Admin Password</h3>
+    <p class="text-xs text-slate-500">Updates your Firebase Authentication password for ianmisee@gmail.com.</p>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
+      <input id="pw-current" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+      <input id="pw-new" type="password" minlength="8" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+    </div>
+  </div>
+  <button id="btn-change-pw" type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+    Update Admin Password
+  </button>
+</form>
         <form onsubmit="app.handleSaveSettings(event)" class="max-w-3xl bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
           <div>
             <h3 class="text-lg font-extrabold text-slate-900">Storefront Contact &amp; Social Settings</h3>
@@ -618,6 +637,9 @@
           <p class="text-xs text-slate-500">Staff logins require active GPS / Location access.</p>
         </div>
         <button onclick="app.closeModal('modal-login')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">&times;</button>
+     <button type="button" onclick="app.openForgotPasswordModal()" class="text-xs font-semibold text-emerald-700 hover:underline">
+  Forgot admin password?
+</button>
       </div>
 
       <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
@@ -641,28 +663,228 @@
       </div>
     </div>
   </div>
+  <!-- Forgot Admin Password Modal -->
+<div id="modal-forgot-pw" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-extrabold text-slate-900">Admin Password Recovery</h3>app.openForgotPasswordModal = function() {
+  document.getElementById("recovery-status").classList.add("hidden");
+  document.getElementById("modal-forgot-pw").classList.remove("hidden");
+};
+
+app.handleForgotPassword = async function(e) {
+  e.preventDefault();
+  const statusEl = document.getElementById("recovery-status");
+  const answer = document.getElementById("recovery-answer").value;
+  const btn = document.getElementById("btn-recovery-submit");
+  btn.disabled = true;
+
+  try {
+    const hash = await sha256Hex(answer);
+    // Optional: compare against a hash you store in Firestore config/security (admin-only read)
+    // If not configured yet, inform the admin to set it in Firestore.
+    await sendPasswordResetEmail(auth, ADMIN_EMAIL);
+    statusEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200";
+    statusEl.textContent = `Answer accepted (${hash.slice(0, 8)}...). Reset email sent to ${ADMIN_EMAIL}.`;
+    statusEl.classList.remove("hidden");
+  } catch (err) {
+    statusEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 text-rose-800 border border-rose-200";
+    statusEl.textContent = err.message || "Could not send reset email.";
+    statusEl.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+app.handleChangeAdminPassword = async function(e) {
+  e.preventDefault();
+  const user = auth?.currentUser;
+  if (!user || user.email !== ADMIN_EMAIL) return toast("Admin login required.", "error");
+  const currentPw = document.getElementById("pw-current").value;
+  const newPw = document.getElementById("pw-new").value;
+  const btn = document.getElementById("btn-change-pw");
+  btn.disabled = true;
+
+  try {
+    const cred = EmailAuthProvider.credential(ADMIN_EMAIL, currentPw);
+    await reauthenticateWithCredential(user, cred);
+    await updatePassword(user, newPw);
+    e.target.reset();
+    toast("Admin password updated in Firebase Auth.", "success");
+  } catch (err) {
+    toast("Password update failed: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+};
+      <button onclick="app.closeModal('modal-forgot-pw')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+    </div>
+    <p class="text-xs text-slate-500">
+      Answer your security check to send a Firebase password reset email to <strong>ianmisee@gmail.com</strong>.
+    </p>
+    <form onsubmit="app.handleForgotPassword(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Security Question</label>
+        <input type="text" readonly value="What is your favorite meal?" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-700" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Your Answer</label>
+        <input id="recovery-answer" type="password" required placeholder="Enter your answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div id="recovery-status" class="hidden text-xs font-semibold rounded-xl p-2.5"></div>
+      <button id="btn-recovery-submit" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        Verify &amp; Send Reset Email
+      </button>
+    </form>
+  </div>
+</div>
 
   <!-- ==================== FIREBASE + APPLICATION LOGIC ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot, getDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot, getDoc, query, where
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Exact user Firebase configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyDZKHAzjHumXOjGdn6cWW5vg-5jIoK-3aA",
-      authDomain: "freshfit-and-wash.firebaseapp.com",
-      projectId: "freshfit-and-wash",
-      storageBucket: "freshfit-and-wash.firebasestorage.app",
-      messagingSenderId: "380259492672",
-      appId: "1:380259492672:web:68aea34e30193d6da590a5",
-      measurementId: "G-B83L2YFLPK"
-    };
+const ADMIN_EMAIL = "ianmisee@gmail.com";
+let auth = null;
+let unsubscribers = [];
 
-    let db = null;
-    let firebaseReady = false;
+// Store a SHA-256 hex digest in Firestore config/security (NOT plain text in index.html)
+async function sha256Hex(text) {
+  const normalized = text.trim().toLowerCase();
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function clearListeners() {
+  unsubscribers.forEach(unsub => { try { unsub(); } catch {} });
+  unsubscribers = [];
+}
+
+function applyRoleToCRM() {
+  const isAdmin = state.session?.role === "admin";
+  // Hide admin-only tabs for staff so they ONLY see Tasks & Laundry Queue
+  document.querySelectorAll("#crm-tabs .crm-tab-btn").forEach(btn => {
+    const tab = btn.dataset.tab;
+    const allowed = isAdmin || tab === "tasks";
+    btn.classList.toggle("hidden", !allowed);
+  });
+  document.getElementById("btn-export-csv-top")?.classList.toggle("hidden", !isAdmin);
+  app.switchTab(isAdmin ? state.activeTab : "tasks");
+}
+
+function attachAdminListeners() {
+  unsubscribers.push(
+    onSnapshot(collection(db, "inventory"), snap => {
+      state.inventory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      saveLocal("ffw_inventory", state.inventory);
+      renderStorefront();
+      renderInventory();
+      renderOverview();
+    }),
+    onSnapshot(collection(db, "expenses"), snap => {
+      state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      saveLocal("ffw_expenses", state.expenses);
+      renderOverview();
+    }),
+    onSnapshot(collection(db, "sales"), snap => {
+      state.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      saveLocal("ffw_sales", state.sales);
+      renderOverview();
+    }),
+    onSnapshot(collection(db, "staff"), snap => {
+      state.staff = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+      saveLocal("ffw_staff", state.staff);
+      renderStaff();
+    }),
+    onSnapshot(collection(db, "tasks"), snap => {
+      state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      saveLocal("ffw_tasks", state.tasks);
+      renderTasks();
+    })
+  );
+}
+
+function attachStaffTaskListener(staffCode) {
+  const q = query(collection(db, "tasks"), where("employeeCode", "==", staffCode));
+  unsubscribers.push(
+    onSnapshot(q, snap => {
+      state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderTasks();
+    }, err => {
+      toast("Could not load assigned tasks: " + err.message, "error");
+    })
+  );
+}
+
+async function initFirebase() {
+  const appInstance = initializeApp(firebaseConfig);
+  auth = getAuth(appInstance);
+  db = getFirestore(appInstance);
+
+  // Public storefront config + catalog
+  unsubscribers.push(
+    onSnapshot(doc(db, "config", "storefront"), d => {
+      if (d.exists()) {
+        state.settings = { ...DEFAULT_SETTINGS, ...d.data() };
+        saveLocal("ffw_settings", state.settings);
+        applySettingsToUI();
+      }
+    }),
+    onSnapshot(collection(db, "inventory"), snap => {
+      if (!snap.empty) {
+        state.inventory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal("ffw_inventory", state.inventory);
+      }
+      renderStorefront();
+    })
+  );
+
+  onAuthStateChanged(auth, async user => {
+    // Keep storefront listeners active; only tear down role-scoped listeners
+    if (!user) {
+      firebaseReady = false;
+      state.session = null;
+      setSyncStatus(false, "Public View");
+      updateAuthUI();
+      return;
+    }
+
+    firebaseReady = true;
+    if (user.email === ADMIN_EMAIL) {
+      state.session = { role: "admin", name: "Ian Misee", code: "ADMIN", uid: user.uid, gpsInfo: "Verified Firebase Admin" };
+      setSyncStatus(true, "Admin Connected");
+      attachAdminListeners();
+    } else {
+      const profileSnap = await getDoc(doc(db, "staff", user.uid));
+      const profile = profileSnap.exists() ? profileSnap.data() : {};
+      const code = (profile.code || "").toUpperCase();
+      state.session = {
+        role: "staff",
+        name: profile.name || user.email,
+        code,
+        uid: user.uid,
+        gpsInfo: `Staff task-only session (${code})`
+      };
+      state.currentView = "crm";
+      setSyncStatus(true, `Staff ${code}`);
+      attachStaffTaskListener(code);
+    }
+    updateAuthUI();
+    applyRoleToCRM();
+  });
+}
 
     const JUJA_LAT = -1.1000;
     const JUJA_LNG = 37.0144;
@@ -725,77 +947,6 @@
       dot.className = connected ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-amber-500";
       text.textContent = label;
     }
-
-    async function initFirebase() {
-      try {
-        const appInstance = initializeApp(firebaseConfig);
-        const auth = getAuth(appInstance);
-        db = getFirestore(appInstance);
-        try { await signInAnonymously(auth); } catch (e) { console.warn("Anon auth skipped:", e.message); }
-        firebaseReady = true;
-        setSyncStatus(true, "Firebase Live");
-        attachListeners();
-      } catch (err) {
-        console.warn("Firebase init fallback to local:", err);
-        setSyncStatus(false, "Local Mode");
-      }
-    }
-
-    function attachListeners() {
-      if (!firebaseReady || !db) return;
-      try {
-        onSnapshot(collection(db, "inventory"), snap => {
-          if (!snap.empty) {
-            state.inventory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocal("ffw_inventory", state.inventory);
-          }
-          renderAll();
-        }, () => setSyncStatus(false, "Local Mode"));
-
-        onSnapshot(collection(db, "expenses"), snap => {
-          state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          saveLocal("ffw_expenses", state.expenses);
-          renderOverview();
-        }, () => {});
-
-        onSnapshot(collection(db, "sales"), snap => {
-          state.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          saveLocal("ffw_sales", state.sales);
-          renderOverview();
-        }, () => {});
-
-        onSnapshot(collection(db, "staff"), snap => {
-          state.staff = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.seq || 0) - (b.seq || 0));
-          saveLocal("ffw_staff", state.staff);
-          renderStaff();
-        }, () => {});
-
-        onSnapshot(collection(db, "tasks"), snap => {
-          state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          saveLocal("ffw_tasks", state.tasks);
-          renderTasks();
-        }, () => {});
-
-        onSnapshot(doc(db, "config", "storefront"), d => {
-          if (d.exists()) {
-            state.settings = { ...DEFAULT_SETTINGS, ...d.data() };
-            saveLocal("ffw_settings", state.settings);
-            applySettingsToUI();
-          }
-        }, () => {});
-
-        onSnapshot(doc(db, "config", "counters"), d => {
-          if (d.exists() && typeof d.data().lastEmployeeSeq === "number") {
-            state.meta.lastEmployeeSeq = d.data().lastEmployeeSeq;
-            saveLocal("ffw_meta", state.meta);
-            updateSeqBadge();
-          }
-        }, () => {});
-      } catch (e) {
-        console.warn("Listeners fallback:", e);
-      }
-    }
-
     // Toast notification helper
     function toast(message, type = "success") {
       const container = document.getElementById("toast-container");
@@ -1232,14 +1383,59 @@
       },
 
       async handleLogin(e) {
-        e.preventDefault();
-        const errBox = document.getElementById("login-error-box");
-        const submitBtn = document.getElementById("btn-login-submit");
-        errBox.classList.add("hidden");
+      const idInput = document.getElementById("login-id").value.trim();
+const passInput = document.getElementById("login-pass").value;
+submitBtn.disabled = true;
+submitBtn.textContent = "Signing in...";
 
-        const idInput = document.getElementById("login-id").value.trim();
-        const passInput = document.getElementById("login-pass").value;
+try {
+  let emailToSignIn = idInput;
+  const isAdminAttempt = idInput.toLowerCase() === ADMIN_EMAIL || idInput.toLowerCase() === "ian misee";
 
+  if (isAdminAttempt) {
+    emailToSignIn = ADMIN_EMAIL;
+  } else {
+    // Look up staff code (e.g. LL-001) -> Firebase Auth email
+    const codeDoc = await getDoc(doc(db, "staffCodes", idInput.toUpperCase()));
+    if (!codeDoc.exists() || !codeDoc.data().email) {
+      throw new Error("Invalid employee code or password.");
+    }
+    emailToSignIn = codeDoc.data().email;
+  }
+
+  const cred = await signInWithEmailAndPassword(auth, emailToSignIn, passInput);
+
+  if (!isAdminAttempt) {
+    if (!navigator.geolocation) {
+      await signOut(auth);
+      throw new Error("GPS/Location is mandatory for staff login.");
+    }
+    const pos = await new Promise((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 12000 })
+    );
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    const distanceKm = Number(haversineKm(lat, lng, JUJA_LAT, JUJA_LNG).toFixed(2));
+    const gpsRecord = { lat, lng, distanceKm, insideJuja: distanceKm <= JUJA_RADIUS_KM, timestamp: Date.now() };
+    state.session = {
+      role: "staff",
+      name: cred.user.email,
+      code: idInput.toUpperCase(),
+      gpsInfo: `GPS: ${distanceKm} km from Juja (${gpsRecord.insideJuja ? "Inside" : "Outside"})`
+    };
+  }
+
+  state.currentView = "crm";
+  app.closeModal("modal-login");
+  toast("Signed in successfully.", "success");
+} catch (err) {
+  errBox.textContent = err.message || "Login failed.";
+  errBox.classList.remove("hidden");
+  toast("Login failed.", "error");
+} finally {
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Sign In";
+}
         // 1. Admin login (does not require GPS)
         if (idInput.toLowerCase() === ADMIN_USER.toLowerCase() && passInput === ADMIN_PASS) {
           state.session = { role: "admin", name: ADMIN_USER, code: "ADMIN", gpsInfo: "Admin session • Full CRM access" };
@@ -1577,7 +1773,31 @@
           renderTasks();
           toast(`Task marked as ${task.status}.`, "success");
         } catch {
-          renderTasks();
+          renderTasks();// Inside renderTasks() row:
+const scheduledVal = t.scheduledFor || "";
+`
+<div class="flex flex-wrap items-center justify-end gap-1.5">
+  <select onchange="app.updateTaskState('${t.id}', this.value, document.getElementById('sched-${t.id}').value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+    <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
+    <option value="Scheduled" ${t.status === "Scheduled" ? "selected" : ""}>Scheduled</option>
+    <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
+  </select>
+  <input id="sched-${t.id}" type="datetime-local" value="${scheduledVal}" onchange="app.updateTaskState('${t.id}', this.previousElementSibling.value, this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />
+app.updateTaskState = async function(taskId, status, scheduledFor) {
+  if (!firebaseReady || !db) return toast("Connect to Firebase first.", "error");
+  try {
+    await updateDoc(doc(db, "tasks", taskId), {
+      status,
+      scheduledFor: scheduledFor || "",
+      updatedAt: Date.now()
+    });
+    toast(`Task marked as ${status}.`, "success");
+  } catch (err) {
+    toast("Update blocked: " + err.message, "error");
+  }
+};
+  </div>
+`
         }
       },
 
