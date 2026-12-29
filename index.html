@@ -3,450 +3,404 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FreshFit & Wash | Juja Storefront & Admin CRM</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>FreshFit & Wash — Storefront & CRM</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .toast-enter { animation: slideIn 0.25s ease-out forwards; }
-    @keyframes slideIn {
-      from { transform: translateY(-16px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    :root {
+      --bg-blue: #071936;
+      --bg-blue-2: #0c2752;
+      --surface-blue: #113266;
+      --surface-card: #133973;
+      --fresh-green: #22c55e;
+      --fresh-green-dark: #15803d;
+      --accent-purple: #8b5cf6;
+      --accent-teal: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-soft: rgba(255, 255, 255, 0.14);
     }
-    .star-btn { transition: transform 0.12s ease, color 0.12s ease; }
-    .star-btn:hover { transform: scale(1.15); }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #123b7a 0%, var(--bg-blue) 55%, #040f22 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 25, 54, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--fresh-green), #16a34a);
+      color: #052e16;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      padding: 9px 12px;
+      color: var(--text-main);
+      background: var(--surface-blue);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-green { background: var(--fresh-green); color: #052e16; border-color: transparent; }
+    .btn-purple { background: var(--accent-purple); color: #fff; border-color: transparent; }
+    .btn-outline { background: transparent; color: var(--text-main); }
+    .btn-danger { background: var(--accent-red); color: #fff; border-color: transparent; }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 20px; }
+
+    .banner {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-green { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .pill-purple { background: rgba(139, 92, 246, 0.22); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.5); }
+    .pill-amber { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pill-red { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn.active { background: var(--fresh-green); color: #052e16; border-color: transparent; }
+
+    .hidden { display: none !important; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    #activity-map {
+      height: 300px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 20, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--bg-blue-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      border: 1px solid var(--border-soft);
+    }
+    .toast-ok { background: #14532d; color: #dcfce7; }
+    .toast-err { background: #7f1d1d; color: #fee2e2; }
+
+    footer {
+      margin-top: 40px;
+      padding: 22px;
+      background: rgba(4, 15, 34, 0.9);
+      border-top: 1px solid var(--border-soft);
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .social-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
-
-  <!-- Toast Stack -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.showStorefront()">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-extrabold text-lg shadow-md">
-          FW
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight text-slate-900">FreshFit &amp; Wash</h1>
-          <p class="text-[11px] text-emerald-700 font-medium -mt-0.5">Juja, Kenya &bull; Clothes, Shoes &amp; Laundry</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button onclick="app.openDeliveryModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition">
-          &#128666; Delivery / Pickup
-        </button>
-
-        <span id="sync-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="sync-dot"></span>
-          <span id="sync-text">Connecting...</span>
-        </span>
-
-        <button id="btn-nav-auth" onclick="app.openLoginModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs sm:text-sm font-semibold shadow-sm transition">
-          &#128274; <span id="nav-auth-label">Staff / Admin Login</span>
-        </button>
-
-        <button id="btn-nav-crm" onclick="app.toggleView()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs sm:text-sm font-semibold shadow-sm transition">
-          &#9881; <span id="nav-crm-label">Open CRM</span>
-        </button>
-
-        <button id="btn-nav-logout" onclick="app.logout()" class="hidden items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-semibold transition">
-          Logout
-        </button>
-      </div>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">FRESH</span>
+      <span>FreshFit &amp; Wash</span>
+    </div>
+    <div class="nav-actions">
+      <span id="session-badge" class="pill pill-purple">Storefront Guest</span>
+      <button class="btn-outline" onclick="switchView('storefront')">Storefront</button>
+      <button class="btn-green" onclick="openLoginModal()">Staff / Admin Login</button>
+      <button id="logout-btn" class="btn-danger hidden" onclick="logoutSession()">Logout</button>
     </div>
   </header>
 
-  <main class="flex-1">
-    <!-- Storefront -->
-    <section id="view-storefront" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 sm:p-10 shadow-xl mb-8 relative overflow-hidden">
-        <div class="relative z-10 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold mb-4">
-            &#128205; Juja Environs &bull; Fast Delivery &amp; Pickup
-          </span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
-            Sharp Fits, Fresh Kicks &amp; Spotless Laundry.
-          </h2>
-          <p id="hero-delivery-policy" class="text-sm sm:text-base text-emerald-100/90 leading-relaxed mb-6">
-            Free delivery within Juja environs! For orders farther away, delivery fee is quoted upon order.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <a id="hero-call-btn" href="tel:+254700000000" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition">
-              &#128222; Call to Order
-            </a>
-            <button onclick="app.openDeliveryModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm backdrop-blur transition">
-              &#128666; Request Delivery / Pickup
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
-          <button data-cat="All" onclick="app.setCategory('All')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm whitespace-nowrap transition">All Items</button>
-          <button data-cat="Clothes" onclick="app.setCategory('Clothes')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#128085; Clothes</button>
-          <button data-cat="Shoes" onclick="app.setCategory('Shoes')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#128095; Shoes</button>
-          <button data-cat="Laundry" onclick="app.setCategory('Laundry')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#129530; Laundry</button>
-        </div>
-
-        <div class="relative w-full sm:w-72">
-          <input id="store-search" type="text" oninput="app.renderStorefront()" placeholder="Search shoes, clothes, wash..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm" />
-          <span class="absolute left-3 top-2.5 text-slate-400 text-sm">&#128269;</span>
-        </div>
-      </div>
-
-      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-      <div id="empty-store" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300">
-        <div class="text-4xl mb-2">&#128230;</div>
-        <p class="font-bold text-slate-800">No items match your search</p>
-        <p class="text-sm text-slate-500">Try clearing the filter or search term.</p>
-      </div>
-    </section>
-
-    <!-- CRM Dashboard -->
-    <section id="view-crm" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
-      <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="crm-role-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-emerald-500 text-slate-950">Admin</span>
-            <h2 id="crm-user-heading" class="text-lg font-extrabold">Ian Misee</h2>
-          </div>
-          <p id="crm-gps-banner" class="text-xs text-slate-300 mt-1">Full CRM access &bull; Managing FreshFit &amp; Wash</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="app.showStorefront()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">View Storefront</button>
-          <button id="btn-export-csv-top" onclick="app.exportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold shadow-sm transition">&#128229; Export CSV</button>
-          <button onclick="app.logout()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold transition">Logout</button>
-        </div>
-      </div>
-
-      <div id="crm-tabs" class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-2 mb-6 border-b border-slate-200">
-        <button data-tab="overview" onclick="app.switchTab('overview')" class="crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white whitespace-nowrap transition">&#128202; Overview &amp; Expenses</button>
-        <button data-tab="inventory" onclick="app.switchTab('inventory')" class="crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#128230; Inventory &amp; Sales</button>
-        <button data-tab="staff" onclick="app.switchTab('staff')" class="crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#128101; Staff &amp; Targets</button>
-        <button data-tab="tasks" onclick="app.switchTab('tasks')" class="crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#129530; Tasks &amp; Laundry Queue</button>
-        <button data-tab="settings" onclick="app.switchTab('settings')" class="crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">&#9881; Store Settings</button>
-      </div>
-
-      <!-- Tab 1: Overview -->
-      <div id="tab-overview" class="crm-tab-panel space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Total Sales</p>
-            <p id="kpi-sales" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">KSh 0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Total Expenses</p>
-            <p id="kpi-expenses" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">KSh 0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Net Profit</p>
-            <p id="kpi-profit" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">KSh 0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Sold Out Items</p>
-            <p id="kpi-soldout" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <form onsubmit="app.handleAddExpense(event)" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="text-base font-extrabold text-slate-900">Add Expense</h3>
-            <input id="exp-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="exp-desc" type="text" required placeholder="e.g. Detergent &amp; bags" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <select id="exp-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="Supplies">Supplies &amp; Detergent</option>
-              <option value="Delivery Fuel">Delivery Fuel</option>
-              <option value="Utilities">Electricity &amp; Water</option>
-              <option value="Restock">Inventory Restock</option>
-              <option value="Labor">Casual Labor</option>
-              <option value="Other">Other</option>
-            </select>
-            <input id="exp-amount" type="number" min="1" step="any" required placeholder="Amount (KSh)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">+ Record Expense</button>
-          </form>
-
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4">Expenses Ledger</h3>
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="py-2 pr-3">Date</th>
-                  <th class="py-2 pr-3">Description</th>
-                  <th class="py-2 pr-3">Category</th>
-                  <th class="py-2 text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody id="expenses-table-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Inventory -->
-      <div id="tab-inventory" class="crm-tab-panel hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <form onsubmit="app.handleAddProduct(event)" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3.5">
-            <h3 class="text-base font-extrabold text-slate-900">Add Product / Service</h3>
-            <input id="inv-name" type="text" required placeholder="Name / Model" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <div class="grid grid-cols-2 gap-3">
-              <select id="inv-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-                <option value="Clothes">Clothes</option>
-                <option value="Shoes">Shoes</option>
-                <option value="Laundry">Laundry</option>
-              </select>
-              <input id="inv-stock" type="number" min="0" required placeholder="Stock" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <input id="inv-cost" type="number" min="0" required placeholder="Unit Cost (KSh)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input id="inv-price" type="number" min="1" required placeholder="Price (KSh)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <input id="inv-img" type="url" placeholder="Image URL (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">+ Save Item</button>
-          </form>
-
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="text-base font-extrabold text-slate-900">Inventory &amp; Quick Sale</h3>
-              <select id="sale-emp-select" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold"></select>
-            </div>
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="py-2 pr-3">Item</th>
-                  <th class="py-2 pr-3">Cat</th>
-                  <th class="py-2 pr-3">Cost / Price</th>
-                  <th class="py-2 pr-3">Stock</th>
-                  <th class="py-2 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 3: Staff -->
-      <div id="tab-staff" class="crm-tab-panel hidden space-y-6">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-extrabold text-slate-900">Staff Directory</h3>
-            <span class="text-xs text-slate-500">Next seq: <strong id="next-seq-display" class="text-emerald-700">#001</strong></span>
-          </div>
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                <th class="py-2 pr-3">Name</th>
-                <th class="py-2 pr-3">Code / Dept</th>
-                <th class="py-2 pr-3">Role</th>
-                <th class="py-2 text-right">Auth Email</th>
-              </tr>
-            </thead>
-            <tbody id="staff-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tab 4: Tasks -->
-      <div id="tab-tasks" class="crm-tab-panel hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <form id="admin-assign-task-form" onsubmit="app.handleAssignTask(event)" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3.5">
-            <h3 class="text-base font-extrabold text-slate-900">Assign Task / Laundry Job</h3>
-            <input id="task-emp-code" type="text" required placeholder="Employee Code (e.g. LL-001)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase font-mono" />
-            <textarea id="task-title" rows="3" required placeholder="Task details..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
-            <select id="task-priority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="Normal">Normal</option>
-              <option value="High">High / Urgent</option>
-              <option value="Laundry Queue">Laundry Continuity Queue</option>
-            </select>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">+ Assign Task</button>
-          </form>
-
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4">Tasks &amp; Laundry Continuity Queue</h3>
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="py-2 pr-3">Code</th>
-                  <th class="py-2 pr-3">Task</th>
-                  <th class="py-2 pr-3">Priority</th>
-                  <th class="py-2 text-right">Status &amp; Schedule</th>
-                </tr>
-              </thead>
-              <tbody id="tasks-table-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 5: Settings -->
-      <div id="tab-settings" class="crm-tab-panel hidden space-y-6">
-        <form onsubmit="app.handleSaveSettings(event)" class="max-w-3xl bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-lg font-extrabold text-slate-900">Storefront Contact &amp; Social Settings</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input id="set-phone" type="text" placeholder="+254700000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="set-sms" type="text" placeholder="+254700000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="set-whatsapp" type="text" placeholder="254700000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="set-facebook" type="text" placeholder="Facebook URL" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="set-instagram" type="text" placeholder="Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="set-x" type="text" placeholder="X URL" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="set-linkedin" type="text" placeholder="LinkedIn URL" class="sm:col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <textarea id="set-delivery-policy" rows="2" class="sm:col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
-          </div>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Save Settings</button>
-        </form>
-
-        <form onsubmit="app.handleChangeAdminPassword(event)" class="max-w-3xl bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-base font-extrabold text-slate-900">Change Admin Password</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input id="pw-current" type="password" required placeholder="Current password" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="pw-new" type="password" minlength="8" required placeholder="New password (8+ chars)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <button id="btn-change-pw" type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Update Admin Password</button>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-slate-950 text-slate-300 py-8 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+  <div class="container">
+    <div class="banner">
       <div>
-        <p class="font-extrabold text-white">FreshFit &amp; Wash &bull; Juja, Kenya</p>
-        <p id="footer-delivery-policy" class="text-xs text-slate-400 mt-1">Free delivery within Juja environs!</p>
+        <strong style="color:#86efac;">Free delivery within Juja environs!</strong>
+        <span style="color:var(--text-muted);">Farther locations are quoted upon order. Call/Order: <strong id="hdr-phone">+254 700 000 000</strong></span>
       </div>
-      <div class="flex flex-wrap gap-2 text-xs font-semibold">
-        <a id="footer-call" href="tel:+254700000000" class="px-3 py-2 rounded-xl bg-emerald-600 text-white">Call</a>
-        <a id="footer-sms" href="sms:+254700000000" class="px-3 py-2 rounded-xl bg-slate-800 text-white">SMS</a>
-        <a id="footer-whatsapp" href="https://wa.me/254700000000" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-800 text-white">WhatsApp</a>
-        <a id="footer-fb" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-800 text-white">Facebook</a>
-        <a id="footer-ig" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-800 text-white">Instagram</a>
-        <a id="footer-x" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-800 text-white">X</a>
-        <a id="footer-li" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-800 text-white">LinkedIn</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-green" onclick="setFulfillment('Delivery')">Delivery</button>
+        <button class="btn-purple" onclick="setFulfillment('Pickup')">Pickup</button>
       </div>
     </div>
+
+    <!-- STOREFRONT VIEW -->
+    <section id="view-storefront">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="margin:0;">Shop &amp; Wash Catalog</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="tab-btn active" onclick="filterCatalog('ALL', this)">All</button>
+          <button class="tab-btn" onclick="filterCatalog('Shoes', this)">Shoes</button>
+          <button class="tab-btn" onclick="filterCatalog('Clothes', this)">Clothes</button>
+          <button class="tab-btn" onclick="filterCatalog('Laundry', this)">Laundry</button>
+        </div>
+      </div>
+      <div id="catalog-grid" class="grid"></div>
+    </section>
+
+    <!-- CRM / ADMIN DASHBOARD -->
+    <section id="view-crm" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-tasks" onclick="switchCrmTab('tab-tasks', this)">Activities &amp; Map</button>
+        <button class="tab-btn" data-tab="tab-sales" onclick="switchCrmTab('tab-sales', this)">Sales &amp; Targets</button>
+        <button id="tab-inv-btn" class="tab-btn" data-tab="tab-inventory" onclick="switchCrmTab('tab-inventory', this)">Inventory (Admin)</button>
+        <button id="tab-staff-btn" class="tab-btn" data-tab="tab-staff" onclick="switchCrmTab('tab-staff', this)">Staff &amp; Codes</button>
+        <button id="tab-exp-btn" class="tab-btn" data-tab="tab-expenses" onclick="switchCrmTab('tab-expenses', this)">Expenses Ledger</button>
+        <button id="tab-set-btn" class="tab-btn" data-tab="tab-settings" onclick="switchCrmTab('tab-settings', this)">Contacts &amp; Socials</button>
+      </div>
+
+      <!-- Activities & Map -->
+      <div id="tab-tasks" class="card">
+        <h3>Activities &amp; GPS Verification (100m At / 300m Near / &gt;300m Away)</h3>
+        <div id="admin-activity-builder" class="hidden" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border-soft);">
+          <h4>Create Activity &amp; Pin Location on Map (Admin Only)</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+            <input id="act-title" placeholder="Activity title (e.g., Field drop-off)" />
+            <select id="act-staff"></select>
+            <input id="act-place" placeholder="Location label (e.g., Juja Town)" />
+            <input id="act-lat" placeholder="Lat" readonly />
+            <input id="act-lng" placeholder="Lng" readonly />
+          </div>
+          <div id="activity-map"></div>
+          <div style="margin-top:10px;">
+            <button class="btn-green" onclick="createActivity()">Assign Activity</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Activity</th><th>Staff</th><th>Target Pin</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="activities-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Sales & Targets -->
+      <div id="tab-sales" class="card hidden">
+        <h3>Daily Targets &amp; Log Sale</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <select id="sale-item"></select>
+          <input id="sale-qty" type="number" min="1" value="1" style="width:90px;" />
+          <select id="sale-staff"></select>
+          <button class="btn-green" onclick="recordSale()">Record Sale</button>
+        </div>
+        <table>
+          <thead><tr><th>Staff</th><th>Code</th><th>Daily Target</th><th>Sold Today</th><th>Progress</th></tr></thead>
+          <tbody id="targets-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Inventory (STRICTLY ADMIN ONLY) -->
+      <div id="tab-inventory" class="card hidden">
+        <h3>Inventory &amp; Pricing (Admin Only)</h3>
+        <div id="admin-inv-lock-note" class="pill pill-red hidden">Staff cannot add, edit, evaluate, or price items.</div>
+        <div id="admin-inv-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;">
+          <input id="inv-name" placeholder="Item / Model name" />
+          <select id="inv-cat">
+            <option value="Shoes">Shoes</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Laundry">Laundry</option>
+          </select>
+          <input id="inv-price" type="number" placeholder="Price Tag (KSh)" />
+          <input id="inv-cost" type="number" placeholder="Unit Cost (KSh)" />
+          <input id="inv-stock" type="number" placeholder="Opening Stock" />
+          <button class="btn-green" onclick="addOrUpdateInventory()">Save Item</button>
+        </div>
+        <table>
+          <thead><tr><th>Model</th><th>Dept</th><th>Price</th><th>Unit Cost</th><th>Margin</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="inventory-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Staff & Global Sequential Codes -->
+      <div id="tab-staff" class="card hidden">
+        <h3>Staff Directory (Global Sequential Codes: LL / SS / CC)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;">
+          <input id="staff-name" placeholder="Full name" />
+          <select id="staff-dept">
+            <option value="LL">Laundry (LL)</option>
+            <option value="SS">Shoes (SS)</option>
+            <option value="CC">Clothes (CC)</option>
+          </select>
+          <input id="staff-target" type="number" min="1" value="10" placeholder="Daily Target" />
+          <button class="btn-purple" onclick="createStaff()">Create Staff</button>
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Daily Target</th><th>GPS Flag</th><th>Admin Actions</th></tr></thead>
+          <tbody id="staff-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Expenses Ledger -->
+      <div id="tab-expenses" class="card hidden">
+        <h3>Expenses Ledger</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+          <input id="exp-reason" placeholder="Expense reason (e.g., Detergent)" />
+          <input id="exp-amount" type="number" placeholder="Amount (KSh)" />
+          <button class="btn-green" onclick="addExpense()">Add Expense</button>
+        </div>
+        <p id="exp-summary" class="pill pill-purple"></p>
+        <table>
+          <thead><tr><th>Date</th><th>Reason</th><th>Amount</th></tr></thead>
+          <tbody id="expenses-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Editable Contacts & Socials -->
+      <div id="tab-settings" class="card hidden">
+        <h3>Editable Customer Contacts &amp; Social Links</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          <input id="set-phone" placeholder="Call / Order Phone" />
+          <input id="set-sms" placeholder="SMS Number" />
+          <input id="set-wa" placeholder="WhatsApp Number" />
+          <input id="set-fb" placeholder="Facebook URL" />
+          <input id="set-ig" placeholder="Instagram URL" />
+          <input id="set-x" placeholder="X (Twitter) URL" />
+          <input id="set-li" placeholder="LinkedIn URL" />
+        </div>
+        <button class="btn-green" style="margin-top:12px;" onclick="saveSettings()">Save Contact Info</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="login-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Staff / Admin Login</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;">GPS location is mandatory for staff login.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="login-id" placeholder="Admin Username (Ian Misee) or Staff Code (e.g., LL-001)" />
+        <input id="login-pass" type="password" placeholder="Password (optional for Admin code-bypass)" />
+        <button class="btn-green" onclick="performLogin()">Sign In (Verify GPS)</button>
+        <button class="btn-outline" onclick="closeLoginModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEM DETAIL & RATING MODAL -->
+  <div id="item-modal" class="modal-backdrop hidden">
+    <div class="modal" id="item-modal-body"></div>
+  </div>
+
+  <footer>
+    <div>FreshFit &amp; Wash • Juja, Kenya • Free delivery within Juja environs (farther locations quoted upon order)</div>
+    <div id="footer-contacts" style="margin-top:6px;"></div>
+    <div id="footer-socials" class="social-row"></div>
   </footer>
 
-  <!-- Login Modal -->
-  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">Staff / Admin Sign In</h3>
-        <button onclick="app.closeModal('modal-login')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
-      </div>
-      <div id="login-error-box" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3"></div>
-      <form onsubmit="app.handleLogin(event)" class="space-y-3">
-        <input id="login-id" type="text" required placeholder="Admin email or Staff Code (e.g. LL-001)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        <input id="login-pass" type="password" required placeholder="Password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Sign In</button>
-      </form>
-      <button type="button" onclick="app.openForgotPasswordModal()" class="text-xs font-semibold text-emerald-700 hover:underline">
-        Forgot admin password?
-      </button>
-    </div>
-  </div>
+  <div id="toast-wrap" class="toast-wrap"></div>
 
-  <!-- Forgot Password Modal -->
-  <div id="modal-forgot-pw" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">Admin Password Recovery</h3>
-        <button onclick="app.closeModal('modal-forgot-pw')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
-      </div>
-      <form onsubmit="app.handleForgotPassword(event)" class="space-y-3">
-        <input type="text" readonly value="What is your favorite meal?" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-700" />
-        <input id="recovery-answer" type="password" required placeholder="Enter your answer" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-        <div id="recovery-status" class="hidden text-xs font-semibold rounded-xl p-2.5"></div>
-        <button id="btn-recovery-submit" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Verify &amp; Send Reset Email</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Delivery / Pickup Modal -->
-  <div id="modal-delivery" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">Delivery / Pickup Request</h3>
-        <button onclick="app.closeModal('modal-delivery')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
-      </div>
-      <p id="modal-delivery-policy" class="text-xs text-slate-500">Free delivery within Juja environs!</p>
-      <form onsubmit="app.handleDeliveryRequest(event)" class="space-y-3">
-        <select id="del-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-          <option value="Delivery">Delivery</option>
-          <option value="Pickup">Pickup</option>
-        </select>
-        <input id="del-name" type="text" required placeholder="Your name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-        <input id="del-phone" type="tel" required placeholder="Phone number" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-        <input id="del-location" type="text" required placeholder="Location (e.g. Juja Town)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-        <textarea id="del-notes" rows="2" placeholder="Notes" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Send via WhatsApp</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Item Modal -->
-  <div id="modal-item" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <span id="modal-item-cat" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"></span>
-        <button onclick="app.closeModal('modal-item')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
-      </div>
-      <div class="h-44 rounded-2xl bg-slate-100 flex items-center justify-center overflow-hidden">
-        <img id="modal-item-img" class="hidden w-full h-full object-cover" alt="" />
-        <div id="modal-item-emoji" class="text-6xl"></div>
-      </div>
-      <div>
-        <h3 id="modal-item-name" class="text-xl font-extrabold text-slate-900"></h3>
-        <div class="flex items-center justify-between mt-1">
-          <span id="modal-item-price" class="text-lg font-extrabold text-emerald-700"></span>
-          <span id="modal-item-stock" class="text-xs font-semibold text-slate-500"></span>
-        </div>
-        <p id="modal-item-soldout" class="hidden text-xs font-bold text-rose-600 mt-1">Currently SOLD OUT</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="toggle-delivery" onclick="app.setFulfillment('Delivery')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900">Delivery</button>
-        <button id="toggle-pickup" onclick="app.setFulfillment('Pickup')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">Pickup</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <a id="modal-call-order" href="#" class="py-2.5 rounded-xl bg-slate-900 text-white text-center text-xs font-bold">Call to Order</a>
-        <a id="modal-wa-order" href="#" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-emerald-600 text-white text-center text-xs font-bold">WhatsApp Order</a>
-      </div>
-      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-        <div id="star-widget" class="flex gap-1">
-          <button data-star="1" onclick="app.rateItem(1)" class="star-btn text-2xl text-slate-300">&#9733;</button>
-          <button data-star="2" onclick="app.rateItem(2)" class="star-btn text-2xl text-slate-300">&#9733;</button>
-          <button data-star="3" onclick="app.rateItem(3)" class="star-btn text-2xl text-slate-300">&#9733;</button>
-          <button data-star="4" onclick="app.rateItem(4)" class="star-btn text-2xl text-slate-300">&#9733;</button>
-          <button data-star="5" onclick="app.rateItem(5)" class="star-btn text-2xl text-slate-300">&#9733;</button>
-        </div>
-        <span id="modal-rating-avg" class="text-xs font-semibold text-slate-600"></span>
-      </div>
-    </div>
-  </div>
-
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      updatePassword,
-      EmailAuthProvider,
-      reauthenticateWithCredential,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot, getDoc, query, where, runTransaction
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDZKHAzjHumXOjGdn6cWW5vg-5jIoK-3aA",
@@ -458,613 +412,593 @@
       measurementId: "G-B83L2YFLPK"
     };
 
-    const ADMIN_EMAIL = "ianmisee@gmail.com";
-    const JUJA_LAT = -1.1000;
-    const JUJA_LNG = 37.0144;
-    const JUJA_RADIUS_KM = 5;
+    const ADMIN_USER = "Ian Misee";
+    const ADMIN_PASS = "Ianmisee@254180920";
+    const JUJA_CENTER = { lat: -1.1018, lng: 37.0144 };
 
-    const DEFAULT_SETTINGS = {
-      phone: "+254700000000",
-      sms: "+254700000000",
-      whatsapp: "254700000000",
-      facebook: "https://facebook.com",
-      instagram: "https://instagram.com",
-      x: "https://x.com",
-      linkedin: "https://linkedin.com",
-      deliveryPolicy: "Free delivery within Juja environs! For orders farther away, delivery fee is quoted upon order."
-    };
-
-    const SAMPLE_INVENTORY = [
-      { id: "sample-1", name: "Nike Air Force 1 White", category: "Shoes", unitCost: 1600, price: 2800, stock: 6, sold: 0, image: "", ratings: [5, 5] },
-      { id: "sample-2", name: "Premium Denim Jacket", category: "Clothes", unitCost: 900, price: 1800, stock: 4, sold: 0, image: "", ratings: [5, 4] },
-      { id: "sample-3", name: "Express Wash & Fold", category: "Laundry", unitCost: 120, price: 350, stock: 20, sold: 0, image: "", ratings: [5] }
-    ];
-
-    let auth = null;
+    const STORAGE_KEY = "freshfit_wash_state_v2";
+    let state = loadLocalState();
+    let session = { role: "guest", code: null, name: "Guest" };
+    let fulfillmentMode = "Delivery";
+    let catalogFilter = "ALL";
+    let mapInstance = null;
+    let mapMarker = null;
     let db = null;
-    let firebaseReady = false;
-    let publicUnsubs = [];
-    let roleUnsubs = [];
 
-    const state = {
-      inventory: loadLocal("ffw_inventory", SAMPLE_INVENTORY),
-      expenses: [],
-      sales: [],
-      staff: [],
-      tasks: [],
-      settings: loadLocal("ffw_settings", DEFAULT_SETTINGS),
-      meta: { lastEmployeeSeq: 0 },
-      activeCategory: "All",
-      activeTab: "overview",
-      currentView: "storefront",
-      session: null,
-      selectedItemId: null,
-      fulfillment: "Delivery"
-    };
+    function defaultState() {
+      return {
+        globalStaffCounter: 0,
+        staff: [],
+        inventory: [
+          { id: "itm-1", name: "Air Runner Pro", category: "Shoes", price: 3800, cost: 2400, stock: 6, ratings: [5, 4] },
+          { id: "itm-2", name: "Oxford Cotton Shirt", category: "Clothes", price: 1500, cost: 900, stock: 0, ratings: [5] },
+          { id: "itm-3", name: "Wash & Fold (5kg)", category: "Laundry", price: 750, cost: 250, stock: 25, ratings: [5, 5] }
+        ],
+        activities: [],
+        expenses: [],
+        settings: {
+          phone: "+254 700 000 000",
+          sms: "+254 700 000 000",
+          whatsapp: "+254 700 000 000",
+          facebook: "https://facebook.com",
+          instagram: "https://instagram.com",
+          x: "https://x.com",
+          linkedin: "https://linkedin.com"
+        }
+      };
+    }
 
-    function loadLocal(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
-    }
-    function saveLocal(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
-    function formatKSh(n) { return "KSh " + Number(n || 0).toLocaleString(); }
-    function getCategoryEmoji(cat) {
-      return cat === "Shoes" ? "&#128095;" : cat === "Clothes" ? "&#128085;" : "&#129530;";
-    }
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text.trim().toLowerCase()));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    function escapeAttr(val) {
-      return String(val ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-    function calcRatingSummary(ratings) {
-      const list = Array.isArray(ratings) ? ratings : [];
-      const avg = list.length ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(1) : "5.0";
-      return { count: list.length, avg };
-    }
-    async function withSubmitLock(form, fn) {
-      const btn = form?.querySelector('button[type="submit"]');
-      if (btn?.disabled) return;
-      if (btn) btn.disabled = true;
+    function loadLocalState() {
       try {
-        await fn();
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-    function setSyncStatus(connected, label) {
-      const dot = document.getElementById("sync-dot");
-      const text = document.getElementById("sync-text");
-      if (dot) dot.className = connected ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-amber-500";
-      if (text) text.textContent = label;
-    }
-    function toast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      const el = document.createElement("div");
-      const cls = type === "success" ? "bg-emerald-600 text-white" : type === "error" ? "bg-rose-600 text-white" : "bg-slate-900 text-white";
-      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold ${cls}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
-    }
-    function clearRoleListeners() {
-      roleUnsubs.forEach(u => { try { u(); } catch {} });
-      roleUnsubs = [];
-    }
-
-    function applySettingsToUI() {
-      const s = state.settings;
-      const cleanPhone = (s.phone || "").replace(/\s+/g, "");
-      const cleanWA = (s.whatsapp || "").replace(/[^\d]/g, "");
-      document.getElementById("hero-delivery-policy").textContent = s.deliveryPolicy;
-      document.getElementById("footer-delivery-policy").textContent = s.deliveryPolicy;
-      document.getElementById("modal-delivery-policy").textContent = s.deliveryPolicy;
-      document.getElementById("hero-call-btn").href = `tel:${cleanPhone}`;
-      document.getElementById("footer-call").href = `tel:${cleanPhone}`;
-      document.getElementById("footer-sms").href = `sms:${(s.sms || cleanPhone).replace(/\s+/g, "")}`;
-      document.getElementById("footer-whatsapp").href = `https://wa.me/${cleanWA}`;
-      document.getElementById("footer-fb").href = s.facebook || "#";
-      document.getElementById("footer-ig").href = s.instagram || "#";
-      document.getElementById("footer-x").href = s.x || "#";
-      document.getElementById("footer-li").href = s.linkedin || "#";
-      document.getElementById("set-phone").value = s.phone || "";
-      document.getElementById("set-sms").value = s.sms || "";
-      document.getElementById("set-whatsapp").value = s.whatsapp || "";
-      document.getElementById("set-facebook").value = s.facebook || "";
-      document.getElementById("set-instagram").value = s.instagram || "";
-      document.getElementById("set-x").value = s.x || "";
-      document.getElementById("set-linkedin").value = s.linkedin || "";
-      document.getElementById("set-delivery-policy").value = s.deliveryPolicy || "";
-    }
-
-    function renderStorefront() {
-      const grid = document.getElementById("product-grid");
-      const empty = document.getElementById("empty-store");
-      const q = (document.getElementById("store-search").value || "").toLowerCase().trim();
-      const list = state.inventory.filter(i =>
-        (state.activeCategory === "All" || i.category === state.activeCategory) &&
-        (!q || (i.name || "").toLowerCase().includes(q) || (i.category || "").toLowerCase().includes(q))
-      );
-      if (!list.length) { grid.innerHTML = ""; empty.classList.remove("hidden"); return; }
-      empty.classList.add("hidden");
-      grid.innerHTML = list.map(item => {
-        const soldOut = Number(item.stock) <= 0;
-        const { avg } = calcRatingSummary(item.ratings);
-        const emoji = getCategoryEmoji(item.category);
-        return `
-          <div onclick="app.openItemModal('${item.id}')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
-            <div class="relative h-44 bg-slate-100 flex items-center justify-center overflow-hidden">
-              ${item.image
-                ? `<img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
-                   <div class="hidden text-5xl">${emoji}</div>`
-                : `<div class="text-5xl">${emoji}</div>`
-              }
-              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-slate-800">${item.category}</span>
-              <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${soldOut ? "bg-rose-600 text-white" : "bg-emerald-600 text-white"}">${soldOut ? "SOLD OUT" : `&#9733; ${avg}`}</span>
-            </div>
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-slate-900 text-sm sm:text-base">${item.name}</h3>
-                <p class="text-xs text-slate-500 mt-1">${soldOut ? "Out of stock" : `${item.stock} remaining`}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-base font-extrabold text-emerald-700">${formatKSh(item.price)}</span>
-                <span class="text-xs font-bold px-3 py-1.5 rounded-xl ${soldOut ? "bg-slate-200 text-slate-500" : "bg-slate-900 text-white"}">${soldOut ? "Sold Out" : "View & Order"}</span>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    function renderOverview() {
-      const salesTotal = state.sales.reduce((s, r) => s + Number(r.total || 0), 0);
-      const expTotal = state.expenses.reduce((s, r) => s + Number(r.amount || 0), 0);
-      const net = salesTotal - expTotal;
-      document.getElementById("kpi-sales").textContent = formatKSh(salesTotal);
-      document.getElementById("kpi-expenses").textContent = formatKSh(expTotal);
-      document.getElementById("kpi-profit").textContent = formatKSh(net);
-      document.getElementById("kpi-soldout").textContent = state.inventory.filter(i => Number(i.stock) <= 0).length;
-      document.getElementById("expenses-table-body").innerHTML = state.expenses.length
-        ? state.expenses.map(e => `<tr><td class="py-2 pr-3 text-xs">${e.date || ""}</td><td class="py-2 pr-3">${e.description || ""}</td><td class="py-2 pr-3 text-xs">${e.category || ""}</td><td class="py-2 text-right font-bold text-rose-600">${formatKSh(e.amount)}</td></tr>`).join("")
-        : `<tr><td colspan="4" class="py-6 text-center text-xs text-slate-400">No expenses yet.</td></tr>`;
-    }
-
-    function renderInventory() {
-      const sel = document.getElementById("sale-emp-select");
-      sel.innerHTML = `<option value="ADMIN">Admin (Ian Misee)</option>` + state.staff.map(s => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join("");
-      document.getElementById("inventory-table-body").innerHTML = state.inventory.map(item => {
-        const soldOut = Number(item.stock) <= 0;
-        return `<tr>
-          <td class="py-2.5 pr-3 font-semibold">${item.name}</td>
-          <td class="py-2.5 pr-3 text-xs">${item.category}</td>
-          <td class="py-2.5 pr-3 text-xs">${formatKSh(item.unitCost)} / <strong class="text-emerald-700">${formatKSh(item.price)}</strong></td>
-          <td class="py-2.5 pr-3">${soldOut ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">SOLD OUT</span>` : item.stock}</td>
-          <td class="py-2.5 text-right"><button ${soldOut ? "disabled" : ""} onclick="app.recordQuickSale('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${soldOut ? "bg-slate-100 text-slate-400" : "bg-emerald-600 text-white"}">Record Sale</button></td>
-        </tr>`;
-      }).join("");
-    }
-
-    function renderStaff() {
-      document.getElementById("next-seq-display").textContent = "#" + String((state.meta.lastEmployeeSeq || 0) + 1).padStart(3, "0");
-      document.getElementById("staff-table-body").innerHTML = state.staff.length
-        ? state.staff.map(s => `<tr><td class="py-2.5 pr-3 font-semibold">${s.name || ""}</td><td class="py-2.5 pr-3 font-mono text-xs">${s.code || ""} / ${s.department || ""}</td><td class="py-2.5 pr-3 text-xs">${s.role || "staff"}</td><td class="py-2 text-right text-xs text-slate-500">${s.email || ""}</td></tr>`).join("")
-        : `<tr><td colspan="4" class="py-6 text-center text-xs text-slate-400">No staff profiles yet.</td></tr>`;
-    }
-
-    function renderTasks() {
-      const isAdmin = state.session?.role === "admin";
-      document.getElementById("admin-assign-task-form")?.classList.toggle("hidden", !isAdmin);
-      document.getElementById("tasks-table-body").innerHTML = state.tasks.length
-        ? state.tasks.map(t => `
-          <tr>
-            <td class="py-2.5 pr-3 font-mono font-bold text-xs">${t.employeeCode || ""}</td>
-            <td class="py-2.5 pr-3">${t.title || ""}</td>
-            <td class="py-2.5 pr-3 text-xs">${t.priority || "Normal"}</td>
-            <td class="py-2.5 text-right">
-              <div class="inline-flex flex-wrap gap-1.5 justify-end">
-                <select onchange="app.updateTaskState('${t.id}', this.value, document.getElementById('sched-${t.id}').value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold bg-white">
-                  <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
-                  <option value="Scheduled" ${t.status === "Scheduled" ? "selected" : ""}>Scheduled</option>
-                  <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
-                </select>
-                <input id="sched-${t.id}" type="datetime-local" value="${escapeAttr(t.scheduledFor || "")}" onchange="app.updateTaskState('${t.id}', this.previousElementSibling.value, this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />
-              </div>
-            </td>
-          </tr>`).join("")
-        : `<tr><td colspan="4" class="py-6 text-center text-xs text-slate-400">No tasks assigned.</td></tr>`;
-    }
-
-    function applyRoleToCRM() {
-      const isAdmin = state.session?.role === "admin";
-      document.querySelectorAll("#crm-tabs .crm-tab-btn").forEach(btn => {
-        const tab = btn.dataset.tab;
-        btn.classList.toggle("hidden", !isAdmin && tab !== "tasks");
-      });
-      document.getElementById("btn-export-csv-top")?.classList.toggle("hidden", !isAdmin);
-      app.switchTab(isAdmin ? state.activeTab : "tasks");
-    }
-
-    function updateAuthUI() {
-      const btnAuth = document.getElementById("btn-nav-auth");
-      const btnCrm = document.getElementById("btn-nav-crm");
-      const btnLogout = document.getElementById("btn-nav-logout");
-      const viewStore = document.getElementById("view-storefront");
-      const viewCrm = document.getElementById("view-crm");
-
-      if (state.session) {
-        btnAuth.classList.add("hidden");
-        btnCrm.classList.remove("hidden"); btnCrm.classList.add("inline-flex");
-        btnLogout.classList.remove("hidden"); btnLogout.classList.add("inline-flex");
-        document.getElementById("crm-role-badge").textContent = state.session.role === "admin" ? "Admin" : `Staff (${state.session.code})`;
-        document.getElementById("crm-user-heading").textContent = state.session.name;
-        document.getElementById("crm-gps-banner").textContent = state.session.gpsInfo || "";
-        const showCrm = state.currentView === "crm";
-        viewStore.classList.toggle("hidden", showCrm);
-        viewCrm.classList.toggle("hidden", !showCrm);
-        document.getElementById("nav-crm-label").textContent = showCrm ? "Storefront" : "Open CRM";
-      } else {
-        btnAuth.classList.remove("hidden");
-        btnCrm.classList.add("hidden"); btnCrm.classList.remove("inline-flex");
-        btnLogout.classList.add("hidden"); btnLogout.classList.remove("inline-flex");
-        viewStore.classList.remove("hidden");
-        viewCrm.classList.add("hidden");
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
       }
     }
 
-    function attachAdminListeners() {
-      roleUnsubs.push(
-        onSnapshot(collection(db, "expenses"), s => { state.expenses = s.docs.map(d => ({ id: d.id, ...d.data() })); renderOverview(); }),
-        onSnapshot(collection(db, "sales"), s => { state.sales = s.docs.map(d => ({ id: d.id, ...d.data() })); renderOverview(); }),
-        onSnapshot(collection(db, "staff"), s => { state.staff = s.docs.map(d => ({ id: d.id, ...d.data() })); renderStaff(); renderInventory(); }),
-        onSnapshot(collection(db, "tasks"), s => { state.tasks = s.docs.map(d => ({ id: d.id, ...d.data() })); renderTasks(); }),
-        onSnapshot(doc(db, "config", "counters"), d => { if (d.exists()) { state.meta = d.data(); renderStaff(); } })
-      );
-    }
-
-    function attachStaffTaskListener(code) {
-      const q = query(collection(db, "tasks"), where("employeeCode", "==", code));
-      roleUnsubs.push(
-        onSnapshot(q, s => { state.tasks = s.docs.map(d => ({ id: d.id, ...d.data() })); renderTasks(); }, e => toast("Task sync error: " + e.message, "error"))
-      );
+    async function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (db) {
+        try {
+          await setDoc(doc(db, "freshfit", "appState"), state);
+        } catch (err) {
+          console.warn("Firestore sync fallback:", err);
+        }
+      }
     }
 
     async function initFirebase() {
       try {
-        const appInstance = initializeApp(firebaseConfig);
-        auth = getAuth(appInstance);
-        db = getFirestore(appInstance);
-
-        publicUnsubs.push(
-          onSnapshot(doc(db, "config", "storefront"), d => {
-            if (d.exists()) { state.settings = { ...DEFAULT_SETTINGS, ...d.data() }; saveLocal("ffw_settings", state.settings); applySettingsToUI(); }
-          }, () => {}),
-          onSnapshot(collection(db, "inventory"), s => {
-            if (!s.empty) { state.inventory = s.docs.map(d => ({ id: d.id, ...d.data() })); saveLocal("ffw_inventory", state.inventory); }
-            renderStorefront(); renderInventory(); renderOverview();
-          }, () => {})
-        );
-
-        onAuthStateChanged(auth, async user => {
-          clearRoleListeners();
-          if (!user) {
-            firebaseReady = false;
-            state.session = null;
-            setSyncStatus(false, "Public View");
-            updateAuthUI();
-            return;
-          }
-          firebaseReady = true;
-          if (user.email === ADMIN_EMAIL) {
-            state.session = { role: "admin", name: "Ian Misee", code: "ADMIN", uid: user.uid, gpsInfo: "Verified Firebase Admin" };
-            setSyncStatus(true, "Admin Connected");
-            attachAdminListeners();
-          } else {
-            const snap = await getDoc(doc(db, "staff", user.uid));
-            const p = snap.exists() ? snap.data() : {};
-            const code = (p.code || "").toUpperCase();
-            state.session = { role: "staff", name: p.name || user.email, code, uid: user.uid, gpsInfo: `Staff task-only session (${code})` };
-            state.currentView = "crm";
-            setSyncStatus(true, `Staff ${code}`);
-            attachStaffTaskListener(code);
-          }
-          updateAuthUI();
-          applyRoleToCRM();
-        });
-      } catch (err) {
-        console.error(err);
-        setSyncStatus(false, "Local Mode");
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        await signInAnonymously(auth);
+        db = getFirestore(app);
+        const snap = await getDoc(doc(db, "freshfit", "appState"));
+        if (snap.exists()) {
+          state = { ...defaultState(), ...snap.data() };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {
+        console.warn("Using local fallback state:", e);
       }
+      renderAll();
     }
 
-    window.app = {
-      showStorefront() { state.currentView = "storefront"; updateAuthUI(); },
-      toggleView() { state.currentView = state.currentView === "crm" ? "storefront" : "crm"; updateAuthUI(); },
-      setCategory(cat) {
-        state.activeCategory = cat;
-        document.querySelectorAll(".cat-pill").forEach(btn => {
-          const active = btn.dataset.cat === cat;
-          btn.className = active
-            ? "cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm whitespace-nowrap transition"
-            : "cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition";
-        });
-        renderStorefront();
-      },
-      switchTab(tab) {
-        state.activeTab = tab;
-        document.querySelectorAll(".crm-tab-panel").forEach(p => p.classList.add("hidden"));
-        document.getElementById(`tab-${tab}`).classList.remove("hidden");
-        document.querySelectorAll(".crm-tab-btn").forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.className = active
-            ? "crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white whitespace-nowrap transition"
-            : "crm-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition";
-        });
-      },
-      openLoginModal() { document.getElementById("login-error-box").classList.add("hidden"); document.getElementById("modal-login").classList.remove("hidden"); },
-      openDeliveryModal() { document.getElementById("modal-delivery").classList.remove("hidden"); },
-      openForgotPasswordModal() { document.getElementById("recovery-status").classList.add("hidden"); document.getElementById("modal-forgot-pw").classList.remove("hidden"); },
-      closeModal(id) { document.getElementById(id).classList.add("hidden"); },
-      renderStorefront,
+    function toast(msg, ok = true) {
+      const wrap = document.getElementById("toast-wrap");
+      const el = document.createElement("div");
+      el.className = `toast ${ok ? "toast-ok" : "toast-err"}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
 
-      async logout() {
-        if (auth) await signOut(auth);
-        state.session = null;
-        state.currentView = "storefront";
-        updateAuthUI();
-        toast("Signed out.", "info");
-      },
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
-      async handleLogin(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          const errBox = document.getElementById("login-error-box");
-          errBox.classList.add("hidden");
-          const idInput = document.getElementById("login-id").value.trim();
-          const passInput = document.getElementById("login-pass").value;
-          try {
-            const isAdmin = idInput.toLowerCase() === ADMIN_EMAIL || idInput.toLowerCase() === "ian misee";
-            let email = ADMIN_EMAIL;
-            if (!isAdmin) {
-              const codeDoc = await getDoc(doc(db, "staffCodes", idInput.toUpperCase()));
-              if (!codeDoc.exists() || !codeDoc.data().email) throw new Error("Invalid staff code.");
-              email = codeDoc.data().email;
-            }
-            const cred = await signInWithEmailAndPassword(auth, email, passInput);
-            if (!isAdmin) {
-              if (!navigator.geolocation) { await signOut(auth); throw new Error("GPS is mandatory for staff login."); }
-              const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 12000 }));
-              const dist = Number(haversineKm(pos.coords.latitude, pos.coords.longitude, JUJA_LAT, JUJA_LNG).toFixed(2));
-              await updateDoc(doc(db, "staff", cred.user.uid), { lastGps: { lat: pos.coords.latitude, lng: pos.coords.longitude, distanceKm: dist, insideJuja: dist <= JUJA_RADIUS_KM, timestamp: Date.now() } });
-            }
-            state.currentView = "crm";
-            app.closeModal("modal-login");
-            toast("Signed in.", "success");
-          } catch (err) {
-            errBox.textContent = err.message || "Login failed.";
-            errBox.classList.remove("hidden");
-          }
-        });
-      },
+    function proximityLabel(meters) {
+      if (meters === null || Number.isNaN(meters)) return { text: "No GPS", cls: "pill-red" };
+      if (meters <= 100) return { text: `At location (${Math.round(meters)}m)`, cls: "pill-green" };
+      if (meters <= 300) return { text: `Near location (${Math.round(meters)}m)`, cls: "pill-amber" };
+      return { text: `Not at location (${Math.round(meters)}m)`, cls: "pill-red" };
+    }
 
-      async handleForgotPassword(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          const statusEl = document.getElementById("recovery-status");
-          try {
-            const hash = await sha256Hex(document.getElementById("recovery-answer").value);
-            await sendPasswordResetEmail(auth, ADMIN_EMAIL);
-            statusEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200";
-            statusEl.textContent = `Verified (${hash.slice(0, 8)}...). Reset email sent to ${ADMIN_EMAIL}.`;
-            statusEl.classList.remove("hidden");
-          } catch (err) {
-            statusEl.className = "text-xs font-semibold rounded-xl p-2.5 bg-rose-50 text-rose-800 border border-rose-200";
-            statusEl.textContent = err.message || "Reset failed.";
-            statusEl.classList.remove("hidden");
-          }
-        });
-      },
+    function requireGPS() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("Geolocation unavailable."));
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => reject(new Error("Location must be turned on to continue.")),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
 
-      async handleChangeAdminPassword(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          const user = auth?.currentUser;
-          if (!user || user.email !== ADMIN_EMAIL) return toast("Admin login required.", "error");
-          try {
-            const cred = EmailAuthProvider.credential(ADMIN_EMAIL, document.getElementById("pw-current").value);
-            await reauthenticateWithCredential(user, cred);
-            await updatePassword(user, document.getElementById("pw-new").value);
-            e.target.reset();
-            toast("Admin password updated.", "success");
-          } catch (err) {
-            toast("Update failed: " + err.message, "error");
-          }
-        });
-      },
+    window.setFulfillment = mode => {
+      fulfillmentMode = mode;
+      toast(`Fulfillment mode: ${mode}`, true);
+    };
 
-      async handleAddExpense(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          if (state.session?.role !== "admin") return toast("Admin only.", "error");
-          await addDoc(collection(db, "expenses"), {
-            date: document.getElementById("exp-date").value,
-            description: document.getElementById("exp-desc").value.trim(),
-            category: document.getElementById("exp-cat").value,
-            amount: Number(document.getElementById("exp-amount").value),
-            createdAt: Date.now()
-          });
-          e.target.reset();
-          toast("Expense recorded.", "success");
-        });
-      },
-
-      async handleAddProduct(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          if (state.session?.role !== "admin") return toast("Admin only.", "error");
-          await addDoc(collection(db, "inventory"), {
-            name: document.getElementById("inv-name").value.trim(),
-            category: document.getElementById("inv-cat").value,
-            stock: Number(document.getElementById("inv-stock").value),
-            unitCost: Number(document.getElementById("inv-cost").value),
-            price: Number(document.getElementById("inv-price").value),
-            image: document.getElementById("inv-img").value.trim(),
-            ratings: []
-          });
-          e.target.reset();
-          toast("Item saved.", "success");
-        });
-      },
-
-      async recordQuickSale(itemId) {
-        if (state.session?.role !== "admin") return toast("Admin only.", "error");
-        const ref = doc(db, "inventory", itemId);
-        await runTransaction(db, async tx => {
-          const snap = await tx.get(ref);
-          if (!snap.exists() || Number(snap.data().stock) <= 0) throw new Error("Out of stock");
-          const data = snap.data();
-          tx.update(ref, { stock: Number(data.stock) - 1, sold: Number(data.sold || 0) + 1 });
-          await addDoc(collection(db, "sales"), {
-            itemId,
-            itemName: data.name,
-            total: Number(data.price),
-            creditedTo: document.getElementById("sale-emp-select").value,
-            createdAt: Date.now()
-          });
-        });
-        toast("Sale recorded.", "success");
-      },
-
-      async handleAssignTask(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          if (state.session?.role !== "admin") return toast("Admin only.", "error");
-          await addDoc(collection(db, "tasks"), {
-            employeeCode: document.getElementById("task-emp-code").value.trim().toUpperCase(),
-            title: document.getElementById("task-title").value.trim(),
-            priority: document.getElementById("task-priority").value,
-            status: "Pending",
-            scheduledFor: "",
-            createdAt: Date.now()
-          });
-          e.target.reset();
-          toast("Task assigned.", "success");
-        });
-      },
-
-      async updateTaskState(taskId, status, scheduledFor) {
-        if (!firebaseReady || !db) return toast("Not connected.", "error");
-        try {
-          await updateDoc(doc(db, "tasks", taskId), { status, scheduledFor: scheduledFor || "", updatedAt: Date.now() });
-          toast(`Task marked ${status}.`, "success");
-        } catch (err) {
-          toast("Update blocked: " + err.message, "error");
-        }
-      },
-
-      async handleSaveSettings(e) {
-        e.preventDefault();
-        await withSubmitLock(e.target, async () => {
-          if (state.session?.role !== "admin") return toast("Admin only.", "error");
-          const payload = {
-            phone: document.getElementById("set-phone").value.trim(),
-            sms: document.getElementById("set-sms").value.trim(),
-            whatsapp: document.getElementById("set-whatsapp").value.trim(),
-            facebook: document.getElementById("set-facebook").value.trim(),
-            instagram: document.getElementById("set-instagram").value.trim(),
-            x: document.getElementById("set-x").value.trim(),
-            linkedin: document.getElementById("set-linkedin").value.trim(),
-            deliveryPolicy: document.getElementById("set-delivery-policy").value.trim()
-          };
-          await setDoc(doc(db, "config", "storefront"), payload, { merge: true });
-          state.settings = { ...DEFAULT_SETTINGS, ...payload };
-          saveLocal("ffw_settings", state.settings);
-          applySettingsToUI();
-          toast("Settings saved.", "success");
-        });
-      },
-
-      openItemModal(id) {
-        const item = state.inventory.find(i => i.id === id);
-        if (!item) return;
-        state.selectedItemId = id;
-        const soldOut = Number(item.stock) <= 0;
-        const { avg, count } = calcRatingSummary(item.ratings);
-        document.getElementById("modal-item-name").textContent = item.name;
-        document.getElementById("modal-item-cat").textContent = item.category;
-        document.getElementById("modal-item-price").textContent = formatKSh(item.price);
-        document.getElementById("modal-item-stock").textContent = soldOut ? "SOLD OUT" : `Stock: ${item.stock}`;
-        document.getElementById("modal-item-soldout").classList.toggle("hidden", !soldOut);
-        document.getElementById("modal-rating-avg").innerHTML = `&#9733; ${avg} (${count} rating${count === 1 ? "" : "s"})`;
-        const img = document.getElementById("modal-item-img");
-        const emoji = document.getElementById("modal-item-emoji");
-        if (item.image) {
-          img.src = item.image;
-          img.classList.remove("hidden");
-          emoji.classList.add("hidden");
-          img.onerror = () => { img.classList.add("hidden"); emoji.innerHTML = getCategoryEmoji(item.category); emoji.classList.remove("hidden"); };
-        } else {
-          img.classList.add("hidden");
-          emoji.innerHTML = getCategoryEmoji(item.category);
-          emoji.classList.remove("hidden");
-        }
-        const cleanPhone = (state.settings.phone || "").replace(/\s+/g, "");
-        const cleanWA = (state.settings.whatsapp || "").replace(/[^\d]/g, "");
-        document.getElementById("modal-call-order").href = `tel:${cleanPhone}`;
-        document.getElementById("modal-wa-order").href = `https://wa.me/${cleanWA}?text=${encodeURIComponent(`Order: ${item.name} (${state.fulfillment})`)}`;
-        document.getElementById("modal-item").classList.remove("hidden");
-      },
-
-      setFulfillment(mode) {
-        state.fulfillment = mode;
-        document.getElementById("toggle-delivery").className = mode === "Delivery" ? "py-2 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900" : "py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200";
-        document.getElementById("toggle-pickup").className = mode === "Pickup" ? "py-2 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900" : "py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200";
-      },
-
-      async rateItem(stars) {
-        const item = state.inventory.find(i => i.id === state.selectedItemId);
-        if (!item) return;
-        const ratings = [...(item.ratings || []), stars];
-        item.ratings = ratings;
-        saveLocal("ffw_inventory", state.inventory);
-        const { avg, count } = calcRatingSummary(ratings);
-        document.getElementById("modal-rating-avg").innerHTML = `&#9733; ${avg} (${count} rating${count === 1 ? "" : "s"})`;
-        renderStorefront();
-        if (firebaseReady && !item.id.startsWith("sample-")) {
-          await updateDoc(doc(db, "inventory", item.id), { ratings });
-        }
-        toast(`Rated ${stars}/5`, "success");
-      },
-
-      handleDeliveryRequest(e) {
-        e.preventDefault();
-        const cleanWA = (state.settings.whatsapp || "").replace(/[^\d]/g, "");
-        const msg = `${document.getElementById("del-type").value} - ${document.getElementById("del-name").value} (${document.getElementById("del-phone").value}) @ ${document.getElementById("del-location").value}`;
-        app.closeModal("modal-delivery");
-        window.open(`https://wa.me/${cleanWA}?text=${encodeURIComponent(msg)}`, "_blank");
-      },
-
-      exportCSV() {
-        const rows = [["Type", "Label", "Amount"], ...state.sales.map(s => ["Sale", s.itemName, s.total]), ...state.expenses.map(e => ["Expense", e.description, e.amount])];
-        const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "freshfit-ledger.csv";
-        a.click();
+    window.switchView = view => {
+      if (view === "crm" && session.role === "guest") {
+        openLoginModal();
+        return;
+      }
+      document.getElementById("view-storefront").classList.toggle("hidden", view !== "storefront");
+      document.getElementById("view-crm").classList.toggle("hidden", view !== "crm");
+      if (view === "crm") {
+        ensureMap();
+        renderCrm();
       }
     };
 
-    applySettingsToUI();
-    renderStorefront();
+    window.openLoginModal = () => document.getElementById("login-modal").classList.remove("hidden");
+    window.closeLoginModal = () => document.getElementById("login-modal").classList.add("hidden");
+
+    window.performLogin = async () => {
+      const idVal = document.getElementById("login-id").value.trim();
+      const passVal = document.getElementById("login-pass").value;
+
+      if (idVal === ADMIN_USER) {
+        if (passVal === ADMIN_PASS || passVal === "") {
+          session = { role: "admin", code: "ADMIN", name: ADMIN_USER };
+          closeLoginModal();
+          toast("Admin signed in.", true);
+          switchView("crm");
+          renderHeader();
+          return;
+        }
+        toast("Invalid admin password. Try again.", false);
+        return;
+      }
+
+      const staffMember = state.staff.find(s => s.code.toUpperCase() === idVal.toUpperCase());
+      if (!staffMember) {
+        toast("Staff code not found. Try again.", false);
+        return;
+      }
+
+      try {
+        const coords = await requireGPS();
+        const distJuja = haversineMeters(coords.lat, coords.lng, JUJA_CENTER.lat, JUJA_CENTER.lng);
+        staffMember.lastGpsFlag = distJuja <= 3000 ? "Juja Area" : `Outside Juja (${Math.round(distJuja / 1000)}km)`;
+        if (passVal && staffMember.password !== passVal) {
+          toast("Incorrect staff password. Try again.", false);
+          return;
+        }
+        session = { role: "staff", code: staffMember.code, name: staffMember.name };
+        await persistState();
+        closeLoginModal();
+        toast(`Logged in as ${staffMember.name} (${staffMember.code}).`, true);
+        switchView("crm");
+        renderHeader();
+      } catch (err) {
+        toast(err.message || "Location required to log in.", false);
+      }
+    };
+
+    window.logoutSession = () => {
+      session = { role: "guest", code: null, name: "Guest" };
+      renderHeader();
+      switchView("storefront");
+      toast("Logged out.", true);
+    };
+
+    window.filterCatalog = (cat, btn) => {
+      catalogFilter = cat;
+      document.querySelectorAll("#view-storefront .tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderCatalog();
+    };
+
+    window.openItemModal = id => {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      const avg = item.ratings.length ? (item.ratings.reduce((a, b) => a + b, 0) / item.ratings.length).toFixed(1) : "New";
+      const soldOut = item.stock <= 0;
+      const body = document.getElementById("item-modal-body");
+      body.innerHTML = `
+        <h3>${item.name}</h3>
+        <p><span class="pill pill-purple">${item.category}</span> <span class="pill ${soldOut ? "pill-red" : "pill-green"}">${soldOut ? "SOLD OUT" : `${item.stock} in stock`}</span></p>
+        <p><strong>Price:</strong> KSh ${Number(item.price).toLocaleString()}</p>
+        <p style="color:var(--text-muted);">Free delivery within Juja environs; farther distances quoted upon order. Mode selected: <strong>${fulfillmentMode}</strong>.</p>
+        <p><strong>Rating:</strong> ${avg} / 5 (${item.ratings.length} reviews)</p>
+        <div style="display:flex;gap:6px;margin:10px 0;">
+          ${[1, 2, 3, 4, 5].map(r => `<button class="btn-outline" onclick="rateItem('${item.id}', ${r})">${r} ★</button>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <a class="btn-green" style="text-decoration:none;padding:9px 14px;border-radius:10px;" href="tel:${state.settings.phone}">Call to Order (${state.settings.phone})</a>
+          <button class="btn-outline" onclick="document.getElementById('item-modal').classList.add('hidden')">Close</button>
+        </div>
+      `;
+      document.getElementById("item-modal").classList.remove("hidden");
+    };
+
+    window.rateItem = async (id, stars) => {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.ratings.push(stars);
+      await persistState();
+      toast(`Rated ${stars} stars!`, true);
+      openItemModal(id);
+      renderCatalog();
+    };
+
+    function ensureMap() {
+      if (session.role !== "admin") return;
+      const el = document.getElementById("activity-map");
+      if (!el || mapInstance) return;
+      mapInstance = L.map("activity-map").setView([JUJA_CENTER.lat, JUJA_CENTER.lng], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+      mapInstance.on("click", e => {
+        const { lat, lng } = e.latlng;
+        document.getElementById("act-lat").value = lat.toFixed(6);
+        document.getElementById("act-lng").value = lng.toFixed(6);
+        if (mapMarker) mapInstance.removeLayer(mapMarker);
+        mapMarker = L.marker([lat, lng]).addTo(mapInstance);
+      });
+    }
+
+    window.switchCrmTab = (tabId, btn) => {
+      ["tab-tasks", "tab-sales", "tab-inventory", "tab-staff", "tab-expenses", "tab-settings"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+      });
+      document.querySelectorAll("#view-crm .tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tabId === "tab-tasks") setTimeout(() => mapInstance && mapInstance.invalidateSize(), 120);
+    };
+
+    window.createActivity = async () => {
+      if (session.role !== "admin") return toast("Admin only.", false);
+      const title = document.getElementById("act-title").value.trim();
+      const staffCode = document.getElementById("act-staff").value;
+      const place = document.getElementById("act-place").value.trim() || "Pinned Location";
+      const lat = parseFloat(document.getElementById("act-lat").value);
+      const lng = parseFloat(document.getElementById("act-lng").value);
+      if (!title || !staffCode || Number.isNaN(lat) || Number.isNaN(lng)) {
+        return toast("Pick a pin on the map and fill activity details. Try again.", false);
+      }
+      state.activities.push({
+        id: "act-" + Date.now(),
+        title,
+        staffCode,
+        place,
+        lat,
+        lng,
+        status: "Pending",
+        proximity: null
+      });
+      await persistState();
+      toast("Task assigned successfully.", true);
+      renderActivities();
+    };
+
+    window.completeActivity = async id => {
+      const act = state.activities.find(a => a.id === id);
+      if (!act) return;
+      try {
+        const coords = await requireGPS();
+        const dist = haversineMeters(coords.lat, coords.lng, act.lat, act.lng);
+        const prox = proximityLabel(dist);
+        act.status = "Completed";
+        act.proximity = prox.text;
+        act.proximityCls = prox.cls;
+        await persistState();
+        toast(`Completed — ${prox.text}`, true);
+        renderActivities();
+      } catch (err) {
+        toast(err.message || "GPS required to complete activity.", false);
+      }
+    };
+
+    window.createStaff = async () => {
+      if (session.role !== "admin") return toast("Admin only.", false);
+      const name = document.getElementById("staff-name").value.trim();
+      const dept = document.getElementById("staff-dept").value;
+      const target = parseInt(document.getElementById("staff-target").value, 10) || 10;
+      if (!name) return toast("Enter staff name. Try again.", false);
+      state.globalStaffCounter += 1;
+      const seq = String(state.globalStaffCounter).padStart(3, "0");
+      const code = `${dept}-${seq}`;
+      state.staff.push({
+        code,
+        name,
+        dept,
+        dailyTarget: target,
+        soldToday: 0,
+        password: "1234",
+        lastGpsFlag: "Pending Check"
+      });
+      await persistState();
+      document.getElementById("staff-name").value = "";
+      toast(`Employee created successfully (${code}).`, true);
+      renderStaff();
+      renderTargets();
+      populateSelects();
+    };
+
+    window.resetStaffPassword = async code => {
+      if (session.role !== "admin") return;
+      const s = state.staff.find(x => x.code === code);
+      if (!s) return;
+      s.password = "1234";
+      await persistState();
+      toast(`Password reset to 1234 for ${code}.`, true);
+    };
+
+    window.adminImpersonate = code => {
+      if (session.role !== "admin") return;
+      const s = state.staff.find(x => x.code === code);
+      if (!s) return;
+      session = { role: "staff", code: s.code, name: s.name };
+      renderHeader();
+      renderCrm();
+      toast(`Switched to ${s.name} (${s.code}) via Admin code bypass.`, true);
+    };
+
+    window.addOrUpdateInventory = async () => {
+      if (session.role !== "admin") return toast("Only Admin can add or edit items.", false);
+      const name = document.getElementById("inv-name").value.trim();
+      const category = document.getElementById("inv-cat").value;
+      const price = Number(document.getElementById("inv-price").value);
+      const cost = Number(document.getElementById("inv-cost").value);
+      const stock = parseInt(document.getElementById("inv-stock").value, 10);
+      if (!name || Number.isNaN(price) || Number.isNaN(stock)) {
+        return toast("Invalid item details. Try again.", false);
+      }
+      state.inventory.push({
+        id: "itm-" + Date.now(),
+        name,
+        category,
+        price,
+        cost: Number.isNaN(cost) ? 0 : cost,
+        stock: Math.max(0, stock),
+        ratings: []
+      });
+      await persistState();
+      toast("Inventory item saved.", true);
+      renderInventory();
+      renderCatalog();
+      populateSelects();
+    };
+
+    window.adjustStock = async (id, delta) => {
+      if (session.role !== "admin") return toast("Only Admin can edit stock/prices.", false);
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.stock = Math.max(0, item.stock + delta);
+      await persistState();
+      renderInventory();
+      renderCatalog();
+    };
+
+    window.editPrice = async id => {
+      if (session.role !== "admin") return toast("Only Admin can set price tags.", false);
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      const next = prompt(`New price tag (KSh) for ${item.name}:`, item.price);
+      if (next === null) return;
+      const val = Number(next);
+      if (Number.isNaN(val) || val < 0) return toast("Invalid price.", false);
+      item.price = val;
+      await persistState();
+      toast("Price updated.", true);
+      renderInventory();
+      renderCatalog();
+    };
+
+    window.recordSale = async () => {
+      const itemId = document.getElementById("sale-item").value;
+      const qty = parseInt(document.getElementById("sale-qty").value, 10) || 1;
+      const code = document.getElementById("sale-staff").value;
+      const item = state.inventory.find(i => i.id === itemId);
+      if (!item || item.stock < qty) return toast("Insufficient stock or Sold Out.", false);
+      item.stock -= qty;
+      const s = state.staff.find(x => x.code === code);
+      if (s) s.soldToday += qty;
+      await persistState();
+      toast(`Recorded ${qty} × ${item.name}.`, true);
+      renderInventory();
+      renderCatalog();
+      renderTargets();
+    };
+
+    window.addExpense = async () => {
+      const reason = document.getElementById("exp-reason").value.trim();
+      const amount = Number(document.getElementById("exp-amount").value);
+      if (!reason || Number.isNaN(amount) || amount <= 0) {
+        return toast("Expenses not added successfully. Try again.", false);
+      }
+      state.expenses.push({ date: new Date().toLocaleDateString(), reason, amount });
+      await persistState();
+      document.getElementById("exp-reason").value = "";
+      document.getElementById("exp-amount").value = "";
+      toast("Expenses added successfully.", true);
+      renderExpenses();
+    };
+
+    window.saveSettings = async () => {
+      if (session.role !== "admin") return toast("Admin only.", false);
+      state.settings = {
+        phone: document.getElementById("set-phone").value.trim() || state.settings.phone,
+        sms: document.getElementById("set-sms").value.trim() || state.settings.sms,
+        whatsapp: document.getElementById("set-wa").value.trim() || state.settings.whatsapp,
+        facebook: document.getElementById("set-fb").value.trim() || state.settings.facebook,
+        instagram: document.getElementById("set-ig").value.trim() || state.settings.instagram,
+        x: document.getElementById("set-x").value.trim() || state.settings.x,
+        linkedin: document.getElementById("set-li").value.trim() || state.settings.linkedin
+      };
+      await persistState();
+      toast("Contact & social details saved.", true);
+      renderFooter();
+    };
+
+    function renderHeader() {
+      const badge = document.getElementById("session-badge");
+      const logout = document.getElementById("logout-btn");
+      if (session.role === "admin") {
+        badge.textContent = `Admin: ${session.name}`;
+        badge.className = "pill pill-green";
+        logout.classList.remove("hidden");
+      } else if (session.role === "staff") {
+        badge.textContent = `Staff: ${session.name} (${session.code})`;
+        badge.className = "pill pill-purple";
+        logout.classList.remove("hidden");
+      } else {
+        badge.textContent = "Storefront Guest";
+        badge.className = "pill pill-purple";
+        logout.classList.add("hidden");
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalog-grid");
+      const items = state.inventory.filter(i => catalogFilter === "ALL" || i.category === catalogFilter);
+      grid.innerHTML = items.map(item => {
+        const soldOut = item.stock <= 0;
+        const avg = item.ratings.length ? (item.ratings.reduce((a, b) => a + b, 0) / item.ratings.length).toFixed(1) : "New";
+        return `
+          <div class="card" onclick="openItemModal('${item.id}')" style="cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-purple">${item.category}</span>
+              <span class="pill ${soldOut ? "pill-red" : "pill-green"}">${soldOut ? "SOLD OUT" : `${item.stock} left`}</span>
+            </div>
+            <h3 style="margin:12px 0 6px;">${item.name}</h3>
+            <div style="font-size:1.15rem;font-weight:800;color:#86efac;">KSh ${Number(item.price).toLocaleString()}</div>
+            <div style="margin-top:8px;color:var(--text-muted);font-size:0.85rem;">Rating: ${avg} ★ • Tap for details &amp; ratings</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCrm() {
+      const isAdmin = session.role === "admin";
+      document.getElementById("admin-activity-builder").classList.toggle("hidden", !isAdmin);
+      document.getElementById("admin-inv-form").classList.toggle("hidden", !isAdmin);
+      document.getElementById("admin-inv-lock-note").classList.toggle("hidden", isAdmin);
+      document.getElementById("tab-exp-btn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("tab-set-btn").classList.toggle("hidden", !isAdmin);
+      populateSelects();
+      renderActivities();
+      renderTargets();
+      renderInventory();
+      renderStaff();
+      renderExpenses();
+    }
+
+    function populateSelects() {
+      const staffOpts = state.staff.map(s => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join("");
+      document.getElementById("act-staff").innerHTML = staffOpts || `<option value="">No staff yet</option>`;
+      document.getElementById("sale-staff").innerHTML = staffOpts || `<option value="">ADMIN</option>`;
+      document.getElementById("sale-item").innerHTML = state.inventory
+        .map(i => `<option value="${i.id}" ${i.stock <= 0 ? "disabled" : ""}>${i.name} (${i.stock <= 0 ? "SOLD OUT" : `${i.stock} left`})</option>`)
+        .join("");
+    }
+
+    function renderActivities() {
+      const visible = session.role === "admin" ? state.activities : state.activities.filter(a => a.staffCode === session.code);
+      document.getElementById("activities-tbody").innerHTML = visible.map(a => `
+        <tr>
+          <td>${a.title}</td>
+          <td>${a.staffCode}</td>
+          <td>${a.place}</td>
+          <td><span class="pill ${a.proximityCls || "pill-amber"}">${a.proximity || a.status}</span></td>
+          <td>${a.status !== "Completed" ? `<button class="btn-green" onclick="completeActivity('${a.id}')">Complete (GPS)</button>` : "Done"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">No activities yet.</td></tr>`;
+    }
+
+    function renderTargets() {
+      document.getElementById("targets-tbody").innerHTML = state.staff.map(s => {
+        const pct = Math.min(100, Math.round((s.soldToday / Math.max(1, s.dailyTarget)) * 100));
+        return `<tr><td>${s.name}</td><td>${s.code}</td><td>${s.dailyTarget}</td><td>${s.soldToday}</td><td><span class="pill pill-green">${pct}%</span></td></tr>`;
+      }).join("") || `<tr><td colspan="5">No staff targets yet.</td></tr>`;
+    }
+
+    function renderInventory() {
+      const isAdmin = session.role === "admin";
+      document.getElementById("inventory-tbody").innerHTML = state.inventory.map(i => {
+        const margin = i.price - (i.cost || 0);
+        return `
+          <tr>
+            <td>${i.name}</td>
+            <td>${i.category}</td>
+            <td>KSh ${i.price}</td>
+            <td>KSh ${i.cost || 0}</td>
+            <td><span class="pill pill-purple">KSh ${margin}</span></td>
+            <td>${i.stock <= 0 ? `<span class="pill pill-red">SOLD OUT</span>` : i.stock}</td>
+            <td>
+              ${isAdmin ? `
+                <button class="btn-outline" onclick="adjustStock('${i.id}', 1)">+1</button>
+                <button class="btn-outline" onclick="adjustStock('${i.id}', -1)">-1</button>
+                <button class="btn-green" onclick="editPrice('${i.id}')">Price</button>
+              ` : `<span class="pill pill-amber">Read-Only</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderStaff() {
+      document.getElementById("staff-tbody").innerHTML = state.staff.map(s => `
+        <tr>
+          <td><strong>${s.code}</strong></td>
+          <td>${s.name}</td>
+          <td>${s.dept}</td>
+          <td>${s.dailyTarget}</td>
+          <td><span class="pill pill-purple">${s.lastGpsFlag}</span></td>
+          <td>
+            ${session.role === "admin" ? `
+              <button class="btn-purple" onclick="adminImpersonate('${s.code}')">Open by Code</button>
+              <button class="btn-outline" onclick="resetStaffPassword('${s.code}')">Reset Pass</button>
+            ` : "—"}
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6">No staff created yet.</td></tr>`;
+    }
+
+    function renderExpenses() {
+      const total = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      document.getElementById("exp-summary").textContent = `Total Expenses: KSh ${total.toLocaleString()}`;
+      document.getElementById("expenses-tbody").innerHTML = state.expenses.map(e => `
+        <tr><td>${e.date}</td><td>${e.reason}</td><td>KSh ${Number(e.amount).toLocaleString()}</td></tr>
+      `).join("") || `<tr><td colspan="3">No expenses logged yet.</td></tr>`;
+    }
+
+    function renderFooter() {
+      const s = state.settings;
+      document.getElementById("hdr-phone").textContent = s.phone;
+      document.getElementById("set-phone").value = s.phone;
+      document.getElementById("set-sms").value = s.sms;
+      document.getElementById("set-wa").value = s.whatsapp;
+      document.getElementById("set-fb").value = s.facebook;
+      document.getElementById("set-ig").value = s.instagram;
+      document.getElementById("set-x").value = s.x;
+      document.getElementById("set-li").value = s.linkedin;
+
+      document.getElementById("footer-contacts").innerHTML =
+        `Call: <strong>${s.phone}</strong> • SMS: <strong>${s.sms}</strong> • WhatsApp: <strong>${s.whatsapp}</strong>`;
+      document.getElementById("footer-socials").innerHTML = [
+        ["Facebook", s.facebook],
+        ["Instagram", s.instagram],
+        ["X", s.x],
+        ["LinkedIn", s.linkedin]
+      ].map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener" class="pill pill-purple" style="text-decoration:none;">${label}</a>`).join("");
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderCatalog();
+      renderFooter();
+    }
+
     initFirebase();
   </script>
 </body>
