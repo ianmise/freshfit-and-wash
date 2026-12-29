@@ -7,26 +7,24 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg-blue: #071936;
-      --bg-blue-2: #0c2752;
-      --surface-blue: #113266;
-      --surface-card: #133973;
+      --bg-red-1: #3b0712;
+      --bg-red-2: #1f050b;
+      --surface: #2a0b14;
+      --surface-2: #3a101d;
       --fresh-green: #22c55e;
-      --fresh-green-dark: #15803d;
-      --accent-purple: #8b5cf6;
-      --accent-teal: #06b6d4;
+      --accent-purple: #a855f7;
       --accent-amber: #f59e0b;
       --accent-red: #ef4444;
-      --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
-      --border-soft: rgba(255, 255, 255, 0.14);
+      --text-main: #fff7f7;
+      --text-muted: #e2c2c9;
+      --border: rgba(255, 255, 255, 0.16);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #123b7a 0%, var(--bg-blue) 55%, #040f22 100%);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #6b1124 0%, var(--bg-red-1) 50%, var(--bg-red-2) 100%);
       color: var(--text-main);
       min-height: 100vh;
     }
@@ -35,9 +33,9 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(7, 25, 54, 0.92);
+      background: rgba(31, 5, 11, 0.92);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border);
       padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
@@ -46,53 +44,34 @@
       justify-content: space-between;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.3px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
     .brand-badge {
-      background: linear-gradient(135deg, var(--fresh-green), #16a34a);
+      background: linear-gradient(135deg, var(--fresh-green), #15803d);
       color: #052e16;
       padding: 6px 10px;
       border-radius: 10px;
       font-size: 0.85rem;
     }
 
-    .nav-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     button, select, input, textarea {
       font: inherit;
       border-radius: 10px;
-      border: 1px solid var(--border-soft);
+      border: 1px solid var(--border);
       padding: 9px 12px;
       color: var(--text-main);
-      background: var(--surface-blue);
+      background: var(--surface-2);
     }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-    button:active { transform: scale(0.98); }
-
+    button { cursor: pointer; font-weight: 600; }
     .btn-green { background: var(--fresh-green); color: #052e16; border-color: transparent; }
     .btn-purple { background: var(--accent-purple); color: #fff; border-color: transparent; }
-    .btn-outline { background: transparent; color: var(--text-main); }
     .btn-danger { background: var(--accent-red); color: #fff; border-color: transparent; }
+    .btn-outline { background: transparent; }
 
-    .container { max-width: 1220px; margin: 0 auto; padding: 20px; }
-
+    .container { max-width: 1260px; margin: 0 auto; padding: 20px; }
     .banner {
-      background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), rgba(139, 92, 246, 0.18));
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), rgba(168, 85, 247, 0.18));
       border: 1px solid rgba(34, 197, 94, 0.45);
       border-radius: 14px;
       padding: 14px 18px;
@@ -104,103 +83,69 @@
       align-items: center;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 16px;
-    }
-
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
     .card {
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
     }
 
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
+    .media-box {
+      width: 100%;
+      height: 170px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #170409;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
     }
-    .pill-green { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
-    .pill-purple { background: rgba(139, 92, 246, 0.22); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.5); }
-    .pill-amber { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
-    .pill-red { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .pill-green { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .pill-purple { background: rgba(168, 85, 247, 0.25); color: #e9d5ff; }
+    .pill-amber { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    .pill-red { background: rgba(239, 68, 68, 0.25); color: #fecaca; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab-btn.active { background: var(--fresh-green); color: #052e16; border-color: transparent; }
-
     .hidden { display: none !important; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border-soft);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    td input, td select { padding: 5px 7px; font-size: 0.84rem; width: 100%; }
 
-    #activity-map {
-      height: 300px;
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      margin-top: 8px;
+    #activity-map { height: 320px; width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; }
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { width: 100%; padding-right: 42px; }
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      font-size: 1rem;
     }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 8, 20, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 2, 6, 0.82);
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
     .modal {
-      background: var(--bg-blue-2);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      max-width: 540px;
-      width: 100%;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 560px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto;
     }
 
-    .toast-wrap {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .toast {
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-      border: 1px solid var(--border-soft);
-    }
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 12px 16px; border-radius: 12px; font-weight: 600; border: 1px solid var(--border); }
     .toast-ok { background: #14532d; color: #dcfce7; }
     .toast-err { background: #7f1d1d; color: #fee2e2; }
 
     footer {
-      margin-top: 40px;
-      padding: 22px;
-      background: rgba(4, 15, 34, 0.9);
-      border-top: 1px solid var(--border-soft);
-      text-align: center;
-      color: var(--text-muted);
+      margin-top: 40px; padding: 22px; background: rgba(20, 4, 8, 0.92);
+      border-top: 1px solid var(--border); text-align: center; color: var(--text-muted);
     }
     .social-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
   </style>
@@ -212,9 +157,9 @@
       <span>FreshFit &amp; Wash</span>
     </div>
     <div class="nav-actions">
-      <span id="session-badge" class="pill pill-purple">Storefront Guest</span>
+      <span id="session-badge" class="pill pill-purple">Guest</span>
       <button class="btn-outline" onclick="switchView('storefront')">Storefront</button>
-      <button class="btn-green" onclick="openLoginModal()">Staff / Admin Login</button>
+      <button class="btn-green" onclick="openLoginModal()">Login</button>
       <button id="logout-btn" class="btn-danger hidden" onclick="logoutSession()">Logout</button>
     </div>
   </header>
@@ -223,7 +168,7 @@
     <div class="banner">
       <div>
         <strong style="color:#86efac;">Free delivery within Juja environs!</strong>
-        <span style="color:var(--text-muted);">Farther locations are quoted upon order. Call/Order: <strong id="hdr-phone">+254 700 000 000</strong></span>
+        <span style="color:var(--text-muted);">Farther locations quoted upon order. Call/Order: <strong id="hdr-phone">+254 700 000 000</strong></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn-green" onclick="setFulfillment('Delivery')">Delivery</button>
@@ -231,7 +176,6 @@
       </div>
     </div>
 
-    <!-- STOREFRONT VIEW -->
     <section id="view-storefront">
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h2 style="margin:0;">Shop &amp; Wash Catalog</h2>
@@ -245,48 +189,43 @@
       <div id="catalog-grid" class="grid"></div>
     </section>
 
-    <!-- CRM / ADMIN DASHBOARD -->
     <section id="view-crm" class="hidden">
       <div class="tabs">
         <button class="tab-btn active" data-tab="tab-tasks" onclick="switchCrmTab('tab-tasks', this)">Activities &amp; Map</button>
         <button class="tab-btn" data-tab="tab-sales" onclick="switchCrmTab('tab-sales', this)">Sales &amp; Targets</button>
-        <button id="tab-inv-btn" class="tab-btn" data-tab="tab-inventory" onclick="switchCrmTab('tab-inventory', this)">Inventory (Admin)</button>
-        <button id="tab-staff-btn" class="tab-btn" data-tab="tab-staff" onclick="switchCrmTab('tab-staff', this)">Staff &amp; Codes</button>
+        <button class="tab-btn" data-tab="tab-inventory" onclick="switchCrmTab('tab-inventory', this)">Inventory (Admin)</button>
+        <button class="tab-btn" data-tab="tab-staff" onclick="switchCrmTab('tab-staff', this)">Staff &amp; Codes</button>
         <button id="tab-exp-btn" class="tab-btn" data-tab="tab-expenses" onclick="switchCrmTab('tab-expenses', this)">Expenses Ledger</button>
-        <button id="tab-set-btn" class="tab-btn" data-tab="tab-settings" onclick="switchCrmTab('tab-settings', this)">Contacts &amp; Socials</button>
+        <button id="tab-set-btn" class="tab-btn" data-tab="tab-settings" onclick="switchCrmTab('tab-settings', this)">Contacts &amp; Media</button>
       </div>
 
-      <!-- Activities & Map -->
       <div id="tab-tasks" class="card">
         <h3>Activities &amp; GPS Verification (100m At / 300m Near / &gt;300m Away)</h3>
-        <div id="admin-activity-builder" class="hidden" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border-soft);">
-          <h4>Create Activity &amp; Pin Location on Map (Admin Only)</h4>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
-            <input id="act-title" placeholder="Activity title (e.g., Field drop-off)" />
+        <div id="admin-activity-builder" class="hidden" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+            <input id="act-title" placeholder="Activity title" />
             <select id="act-staff"></select>
-            <input id="act-place" placeholder="Location label (e.g., Juja Town)" />
-            <input id="act-lat" placeholder="Lat" readonly />
-            <input id="act-lng" placeholder="Lng" readonly />
+            <input id="act-place" placeholder="Location label" />
+            <input id="act-lat" placeholder="Lat" />
+            <input id="act-lng" placeholder="Lng" />
           </div>
           <div id="activity-map"></div>
-          <div style="margin-top:10px;">
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-green" onclick="createActivity()">Assign Activity</button>
+            <button class="btn-outline" onclick="requestMediaPermissions()">Allow Camera / Mic / Gallery</button>
           </div>
         </div>
         <table>
-          <thead>
-            <tr><th>Activity</th><th>Staff</th><th>Target Pin</th><th>Status</th><th>Action</th></tr>
-          </thead>
+          <thead><tr><th>Activity</th><th>Staff</th><th>Target Pin</th><th>Status</th><th>Action</th></tr></thead>
           <tbody id="activities-tbody"></tbody>
         </table>
       </div>
 
-      <!-- Sales & Targets -->
       <div id="tab-sales" class="card hidden">
         <h3>Daily Targets &amp; Log Sale</h3>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <select id="sale-item"></select>
-          <input id="sale-qty" type="number" min="1" value="1" style="width:90px;" />
+          <input id="sale-qty" type="number" min="1" value="1" style="width:100px;" />
           <select id="sale-staff"></select>
           <button class="btn-green" onclick="recordSale()">Record Sale</button>
         </div>
@@ -296,29 +235,40 @@
         </table>
       </div>
 
-      <!-- Inventory (STRICTLY ADMIN ONLY) -->
       <div id="tab-inventory" class="card hidden">
-        <h3>Inventory &amp; Pricing (Admin Only)</h3>
+        <h3>Inventory &amp; Pricing (Direct Edit + 500+ Bulk CSV/TSV)</h3>
         <div id="admin-inv-lock-note" class="pill pill-red hidden">Staff cannot add, edit, evaluate, or price items.</div>
-        <div id="admin-inv-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;">
+        <div id="admin-inv-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
           <input id="inv-name" placeholder="Item / Model name" />
           <select id="inv-cat">
             <option value="Shoes">Shoes</option>
             <option value="Clothes">Clothes</option>
             <option value="Laundry">Laundry</option>
           </select>
-          <input id="inv-price" type="number" placeholder="Price Tag (KSh)" />
+          <input id="inv-price" type="number" placeholder="Price (KSh)" />
           <input id="inv-cost" type="number" placeholder="Unit Cost (KSh)" />
-          <input id="inv-stock" type="number" placeholder="Opening Stock" />
-          <button class="btn-green" onclick="addOrUpdateInventory()">Save Item</button>
+          <input id="inv-stock" type="number" placeholder="Stock" />
+          <input id="inv-media" type="file" accept="image/*,video/*" capture="environment" />
+          <button class="btn-green" onclick="addInventoryItem()">Add Item</button>
         </div>
-        <table>
-          <thead><tr><th>Model</th><th>Dept</th><th>Price</th><th>Unit Cost</th><th>Margin</th><th>Stock</th><th>Actions</th></tr></thead>
-          <tbody id="inventory-tbody"></tbody>
-        </table>
+
+        <details id="bulk-panel" style="margin-bottom:14px;border:1px solid var(--border);border-radius:12px;padding:10px;">
+          <summary style="cursor:pointer;font-weight:700;">Bulk Update / Import 500+ Items (Name,Category,Price,Cost,Stock)</summary>
+          <textarea id="bulk-csv" rows="5" style="width:100%;margin-top:8px;" placeholder="Air Runner Pro,Shoes,3800,2400,12&#10;Oxford Shirt,Clothes,1500,900,5"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn-purple" onclick="importBulkInventory()">Import / Update Rows</button>
+            <button class="btn-outline" onclick="exportBulkInventory()">Export CSV</button>
+          </div>
+        </details>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Media</th><th>Model</th><th>Dept</th><th>Price</th><th>Cost</th><th>Stock</th><th>Save</th></tr></thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Staff & Global Sequential Codes -->
       <div id="tab-staff" class="card hidden">
         <h3>Staff Directory (Global Sequential Codes: LL / SS / CC)</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;">
@@ -328,20 +278,19 @@
             <option value="SS">Shoes (SS)</option>
             <option value="CC">Clothes (CC)</option>
           </select>
-          <input id="staff-target" type="number" min="1" value="10" placeholder="Daily Target" />
+          <input id="staff-target" type="number" min="1" value="10" />
           <button class="btn-purple" onclick="createStaff()">Create Staff</button>
         </div>
         <table>
-          <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Daily Target</th><th>GPS Flag</th><th>Admin Actions</th></tr></thead>
+          <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Target</th><th>GPS</th><th>Actions</th></tr></thead>
           <tbody id="staff-tbody"></tbody>
         </table>
       </div>
 
-      <!-- Expenses Ledger -->
       <div id="tab-expenses" class="card hidden">
         <h3>Expenses Ledger</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
-          <input id="exp-reason" placeholder="Expense reason (e.g., Detergent)" />
+          <input id="exp-reason" placeholder="Expense reason" />
           <input id="exp-amount" type="number" placeholder="Amount (KSh)" />
           <button class="btn-green" onclick="addExpense()">Add Expense</button>
         </div>
@@ -352,44 +301,44 @@
         </table>
       </div>
 
-      <!-- Editable Contacts & Socials -->
       <div id="tab-settings" class="card hidden">
-        <h3>Editable Customer Contacts &amp; Social Links</h3>
+        <h3>Contacts, Social Links &amp; Storefront Media</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
           <input id="set-phone" placeholder="Call / Order Phone" />
           <input id="set-sms" placeholder="SMS Number" />
           <input id="set-wa" placeholder="WhatsApp Number" />
           <input id="set-fb" placeholder="Facebook URL" />
           <input id="set-ig" placeholder="Instagram URL" />
-          <input id="set-x" placeholder="X (Twitter) URL" />
+          <input id="set-x" placeholder="X URL" />
           <input id="set-li" placeholder="LinkedIn URL" />
+          <input id="set-hero-media" type="file" accept="image/*,video/*" />
         </div>
-        <button class="btn-green" style="margin-top:12px;" onclick="saveSettings()">Save Contact Info</button>
+        <button class="btn-green" style="margin-top:12px;" onclick="saveSettings()">Save Settings</button>
       </div>
     </section>
   </div>
 
-  <!-- LOGIN MODAL -->
   <div id="login-modal" class="modal-backdrop hidden">
     <div class="modal">
-      <h3>Staff / Admin Login</h3>
-      <p style="color:var(--text-muted);font-size:0.9rem;">GPS location is mandatory for staff login.</p>
+      <h3>Sign In</h3>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <input id="login-id" placeholder="Admin Username (Ian Misee) or Staff Code (e.g., LL-001)" />
-        <input id="login-pass" type="password" placeholder="Password (optional for Admin code-bypass)" />
-        <button class="btn-green" onclick="performLogin()">Sign In (Verify GPS)</button>
+        <input id="login-id" placeholder="Put your credentials" autocomplete="off" />
+        <div class="pass-wrap">
+          <input id="login-pass" type="password" placeholder="Put your credentials" autocomplete="off" />
+          <button type="button" class="eye-btn" onclick="togglePassVisibility()" aria-label="Toggle password">👁️</button>
+        </div>
+        <button class="btn-green" onclick="performLogin()">Continue</button>
         <button class="btn-outline" onclick="closeLoginModal()">Cancel</button>
       </div>
     </div>
   </div>
 
-  <!-- ITEM DETAIL & RATING MODAL -->
   <div id="item-modal" class="modal-backdrop hidden">
     <div class="modal" id="item-modal-body"></div>
   </div>
 
   <footer>
-    <div>FreshFit &amp; Wash • Juja, Kenya • Free delivery within Juja environs (farther locations quoted upon order)</div>
+    <div>FreshFit &amp; Wash • Juja, Kenya • Free delivery within Juja environs</div>
     <div id="footer-contacts" style="margin-top:6px;"></div>
     <div id="footer-socials" class="social-row"></div>
   </footer>
@@ -400,7 +349,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDZKHAzjHumXOjGdn6cWW5vg-5jIoK-3aA",
@@ -412,12 +361,11 @@
       measurementId: "G-B83L2YFLPK"
     };
 
-    const ADMIN_USER = "Ian Misee";
-    const ADMIN_PASS = "Ianmisee@254180920";
     const JUJA_CENTER = { lat: -1.1018, lng: 37.0144 };
+    const STORAGE_KEY = "freshfit_wash_state_v3";
 
-    const STORAGE_KEY = "freshfit_wash_state_v2";
     let state = loadLocalState();
+    let remoteAuth = { adminUsername: "Ian Misee", adminPassword: "", active: true };
     let session = { role: "guest", code: null, name: "Guest" };
     let fulfillmentMode = "Delivery";
     let catalogFilter = "ALL";
@@ -430,20 +378,16 @@
         globalStaffCounter: 0,
         staff: [],
         inventory: [
-          { id: "itm-1", name: "Air Runner Pro", category: "Shoes", price: 3800, cost: 2400, stock: 6, ratings: [5, 4] },
-          { id: "itm-2", name: "Oxford Cotton Shirt", category: "Clothes", price: 1500, cost: 900, stock: 0, ratings: [5] },
-          { id: "itm-3", name: "Wash & Fold (5kg)", category: "Laundry", price: 750, cost: 250, stock: 25, ratings: [5, 5] }
+          { id: "itm-1", name: "Air Runner Pro", category: "Shoes", price: 3800, cost: 2400, stock: 6, media: "", mediaType: "image", ratings: [5, 4] },
+          { id: "itm-2", name: "Oxford Cotton Shirt", category: "Clothes", price: 1500, cost: 900, stock: 0, media: "", mediaType: "image", ratings: [5] },
+          { id: "itm-3", name: "Wash & Fold (5kg)", category: "Laundry", price: 750, cost: 250, stock: 25, media: "", mediaType: "image", ratings: [5, 5] }
         ],
         activities: [],
         expenses: [],
         settings: {
-          phone: "+254 700 000 000",
-          sms: "+254 700 000 000",
-          whatsapp: "+254 700 000 000",
-          facebook: "https://facebook.com",
-          instagram: "https://instagram.com",
-          x: "https://x.com",
-          linkedin: "https://linkedin.com"
+          phone: "+254 700 000 000", sms: "+254 700 000 000", whatsapp: "+254 700 000 000",
+          facebook: "https://facebook.com", instagram: "https://instagram.com", x: "https://x.com", linkedin: "https://linkedin.com",
+          heroMedia: "", heroMediaType: "image"
         }
       };
     }
@@ -460,11 +404,7 @@
     async function persistState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (db) {
-        try {
-          await setDoc(doc(db, "freshfit", "appState"), state);
-        } catch (err) {
-          console.warn("Firestore sync fallback:", err);
-        }
+        try { await setDoc(doc(db, "freshfit", "appState"), state); } catch (e) { console.warn(e); }
       }
     }
 
@@ -474,13 +414,17 @@
         const auth = getAuth(app);
         await signInAnonymously(auth);
         db = getFirestore(app);
-        const snap = await getDoc(doc(db, "freshfit", "appState"));
-        if (snap.exists()) {
-          state = { ...defaultState(), ...snap.data() };
+
+        const authSnap = await getDoc(doc(db, "freshfit", "authConfig"));
+        if (authSnap.exists()) remoteAuth = { ...remoteAuth, ...authSnap.data() };
+
+        const stateSnap = await getDoc(doc(db, "freshfit", "appState"));
+        if (stateSnap.exists()) {
+          state = { ...defaultState(), ...stateSnap.data() };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
       } catch (e) {
-        console.warn("Using local fallback state:", e);
+        console.warn("Firebase init fallback:", e);
       }
       renderAll();
     }
@@ -494,17 +438,22 @@
       setTimeout(() => el.remove(), 3400);
     }
 
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
     function haversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = d => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      const R = 6371000, toRad = d => (d * Math.PI) / 180;
+      const a = Math.sin(toRad(lat2 - lat1) / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lon2 - lon1) / 2) ** 2;
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function proximityLabel(meters) {
-      if (meters === null || Number.isNaN(meters)) return { text: "No GPS", cls: "pill-red" };
       if (meters <= 100) return { text: `At location (${Math.round(meters)}m)`, cls: "pill-green" };
       if (meters <= 300) return { text: `Near location (${Math.round(meters)}m)`, cls: "pill-amber" };
       return { text: `Not at location (${Math.round(meters)}m)`, cls: "pill-red" };
@@ -512,75 +461,83 @@
 
     function requireGPS() {
       return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error("Geolocation unavailable."));
+        if (!navigator.geolocation) return reject(new Error("GPS unavailable."));
         navigator.geolocation.getCurrentPosition(
           pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-          () => reject(new Error("Location must be turned on to continue.")),
+          () => reject(new Error("Location must be turned on.")),
           { enableHighAccuracy: true, timeout: 10000 }
         );
       });
     }
 
-    window.setFulfillment = mode => {
-      fulfillmentMode = mode;
-      toast(`Fulfillment mode: ${mode}`, true);
-    };
-
-    window.switchView = view => {
-      if (view === "crm" && session.role === "guest") {
-        openLoginModal();
-        return;
-      }
-      document.getElementById("view-storefront").classList.toggle("hidden", view !== "storefront");
-      document.getElementById("view-crm").classList.toggle("hidden", view !== "crm");
-      if (view === "crm") {
-        ensureMap();
-        renderCrm();
+    window.requestMediaPermissions = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        toast("Camera & microphone permission granted.", true);
+      } catch {
+        toast("Permission denied or blocked by browser.", false);
       }
     };
 
+    window.togglePassVisibility = () => {
+      const inp = document.getElementById("login-pass");
+      inp.type = inp.type === "password" ? "text" : "password";
+    };
+
+    window.setFulfillment = mode => { fulfillmentMode = mode; toast(`Mode: ${mode}`, true); };
     window.openLoginModal = () => document.getElementById("login-modal").classList.remove("hidden");
     window.closeLoginModal = () => document.getElementById("login-modal").classList.add("hidden");
+
+    window.switchView = view => {
+      if (view === "crm" && session.role === "guest") return openLoginModal();
+      document.getElementById("view-storefront").classList.toggle("hidden", view !== "storefront");
+      document.getElementById("view-crm").classList.toggle("hidden", view !== "crm");
+      if (view === "crm") { ensureMap(); renderCrm(); }
+    };
 
     window.performLogin = async () => {
       const idVal = document.getElementById("login-id").value.trim();
       const passVal = document.getElementById("login-pass").value;
 
-      if (idVal === ADMIN_USER) {
-        if (passVal === ADMIN_PASS || passVal === "") {
-          session = { role: "admin", code: "ADMIN", name: ADMIN_USER };
-          closeLoginModal();
-          toast("Admin signed in.", true);
-          switchView("crm");
-          renderHeader();
-          return;
-        }
-        toast("Invalid admin password. Try again.", false);
-        return;
+      if (db) {
+        try {
+          const snap = await getDoc(doc(db, "freshfit", "authConfig"));
+          if (snap.exists()) remoteAuth = { ...remoteAuth, ...snap.data() };
+        } catch {}
       }
 
-      const staffMember = state.staff.find(s => s.code.toUpperCase() === idVal.toUpperCase());
-      if (!staffMember) {
-        toast("Staff code not found. Try again.", false);
-        return;
+      if (idVal === remoteAuth.adminUsername) {
+        if (!remoteAuth.active || !remoteAuth.adminPassword) {
+          return toast("Admin auth inactive in Firestore.", false);
+        }
+        if (passVal === remoteAuth.adminPassword) {
+          session = { role: "admin", code: "ADMIN", name: remoteAuth.adminUsername };
+          closeLoginModal();
+          renderHeader();
+          switchView("crm");
+          toast("Signed in.", true);
+          return;
+        }
+        return toast("Invalid credentials.", false);
       }
+
+      const staff = state.staff.find(s => s.code.toUpperCase() === idVal.toUpperCase());
+      if (!staff) return toast("Invalid credentials.", false);
+      if (passVal && staff.password !== passVal) return toast("Invalid credentials.", false);
 
       try {
         const coords = await requireGPS();
         const distJuja = haversineMeters(coords.lat, coords.lng, JUJA_CENTER.lat, JUJA_CENTER.lng);
-        staffMember.lastGpsFlag = distJuja <= 3000 ? "Juja Area" : `Outside Juja (${Math.round(distJuja / 1000)}km)`;
-        if (passVal && staffMember.password !== passVal) {
-          toast("Incorrect staff password. Try again.", false);
-          return;
-        }
-        session = { role: "staff", code: staffMember.code, name: staffMember.name };
+        staff.lastGpsFlag = distJuja <= 3000 ? "Juja Area" : `Outside Juja (${Math.round(distJuja / 1000)}km)`;
+        session = { role: "staff", code: staff.code, name: staff.name };
         await persistState();
         closeLoginModal();
-        toast(`Logged in as ${staffMember.name} (${staffMember.code}).`, true);
-        switchView("crm");
         renderHeader();
+        switchView("crm");
+        toast("Signed in.", true);
       } catch (err) {
-        toast(err.message || "Location required to log in.", false);
+        toast(err.message, false);
       }
     };
 
@@ -588,7 +545,6 @@
       session = { role: "guest", code: null, name: "Guest" };
       renderHeader();
       switchView("storefront");
-      toast("Logged out.", true);
     };
 
     window.filterCatalog = (cat, btn) => {
@@ -601,20 +557,21 @@
     window.openItemModal = id => {
       const item = state.inventory.find(i => i.id === id);
       if (!item) return;
-      const avg = item.ratings.length ? (item.ratings.reduce((a, b) => a + b, 0) / item.ratings.length).toFixed(1) : "New";
       const soldOut = item.stock <= 0;
-      const body = document.getElementById("item-modal-body");
-      body.innerHTML = `
+      const mediaHtml = item.mediaType === "video" && item.media
+        ? `<video src="${item.media}" controls class="media-box"></video>`
+        : `<img src="${item.media || "https://via.placeholder.com/500x220/2a0b14/86efac?text=FreshFit+%26+Wash"}" class="media-box" alt="${item.name}" />`;
+      document.getElementById("item-modal-body").innerHTML = `
+        ${mediaHtml}
         <h3>${item.name}</h3>
-        <p><span class="pill pill-purple">${item.category}</span> <span class="pill ${soldOut ? "pill-red" : "pill-green"}">${soldOut ? "SOLD OUT" : `${item.stock} in stock`}</span></p>
+        <p><span class="pill pill-purple">${item.category}</span> <span class="pill ${soldOut ? "pill-red" : "pill-green"}">${soldOut ? "SOLD OUT" : `${item.stock} left`}</span></p>
         <p><strong>Price:</strong> KSh ${Number(item.price).toLocaleString()}</p>
-        <p style="color:var(--text-muted);">Free delivery within Juja environs; farther distances quoted upon order. Mode selected: <strong>${fulfillmentMode}</strong>.</p>
-        <p><strong>Rating:</strong> ${avg} / 5 (${item.ratings.length} reviews)</p>
+        <p style="color:var(--text-muted);">Free delivery within Juja environs; farther distances quoted upon order. (${fulfillmentMode})</p>
         <div style="display:flex;gap:6px;margin:10px 0;">
-          ${[1, 2, 3, 4, 5].map(r => `<button class="btn-outline" onclick="rateItem('${item.id}', ${r})">${r} ★</button>`).join("")}
+          ${[1,2,3,4,5].map(r => `<button class="btn-outline" onclick="rateItem('${item.id}',${r})">${r} ★</button>`).join("")}
         </div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <a class="btn-green" style="text-decoration:none;padding:9px 14px;border-radius:10px;" href="tel:${state.settings.phone}">Call to Order (${state.settings.phone})</a>
+        <div style="display:flex;gap:8px;">
+          <a class="btn-green" style="text-decoration:none;padding:9px 14px;border-radius:10px;" href="tel:${state.settings.phone}">Call to Order</a>
           <button class="btn-outline" onclick="document.getElementById('item-modal').classList.add('hidden')">Close</button>
         </div>
       `;
@@ -626,7 +583,7 @@
       if (!item) return;
       item.ratings.push(stars);
       await persistState();
-      toast(`Rated ${stars} stars!`, true);
+      toast(`Rated ${stars} ★`, true);
       openItemModal(id);
       renderCatalog();
     };
@@ -638,16 +595,15 @@
       mapInstance = L.map("activity-map").setView([JUJA_CENTER.lat, JUJA_CENTER.lng], 14);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
       mapInstance.on("click", e => {
-        const { lat, lng } = e.latlng;
-        document.getElementById("act-lat").value = lat.toFixed(6);
-        document.getElementById("act-lng").value = lng.toFixed(6);
+        document.getElementById("act-lat").value = e.latlng.lat.toFixed(6);
+        document.getElementById("act-lng").value = e.latlng.lng.toFixed(6);
         if (mapMarker) mapInstance.removeLayer(mapMarker);
-        mapMarker = L.marker([lat, lng]).addTo(mapInstance);
+        mapMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(mapInstance);
       });
     }
 
     window.switchCrmTab = (tabId, btn) => {
-      ["tab-tasks", "tab-sales", "tab-inventory", "tab-staff", "tab-expenses", "tab-settings"].forEach(id => {
+      ["tab-tasks","tab-sales","tab-inventory","tab-staff","tab-expenses","tab-settings"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
       });
       document.querySelectorAll("#view-crm .tabs .tab-btn").forEach(b => b.classList.remove("active"));
@@ -662,19 +618,8 @@
       const place = document.getElementById("act-place").value.trim() || "Pinned Location";
       const lat = parseFloat(document.getElementById("act-lat").value);
       const lng = parseFloat(document.getElementById("act-lng").value);
-      if (!title || !staffCode || Number.isNaN(lat) || Number.isNaN(lng)) {
-        return toast("Pick a pin on the map and fill activity details. Try again.", false);
-      }
-      state.activities.push({
-        id: "act-" + Date.now(),
-        title,
-        staffCode,
-        place,
-        lat,
-        lng,
-        status: "Pending",
-        proximity: null
-      });
+      if (!title || Number.isNaN(lat) || Number.isNaN(lng)) return toast("Fill title and map pin.", false);
+      state.activities.push({ id: "act-" + Date.now(), title, staffCode, place, lat, lng, status: "Pending", proximity: null });
       await persistState();
       toast("Task assigned successfully.", true);
       renderActivities();
@@ -687,15 +632,11 @@
         const coords = await requireGPS();
         const dist = haversineMeters(coords.lat, coords.lng, act.lat, act.lng);
         const prox = proximityLabel(dist);
-        act.status = "Completed";
-        act.proximity = prox.text;
-        act.proximityCls = prox.cls;
+        act.status = "Completed"; act.proximity = prox.text; act.proximityCls = prox.cls;
         await persistState();
-        toast(`Completed — ${prox.text}`, true);
+        toast(prox.text, true);
         renderActivities();
-      } catch (err) {
-        toast(err.message || "GPS required to complete activity.", false);
-      }
+      } catch (e) { toast(e.message, false); }
     };
 
     window.createStaff = async () => {
@@ -703,129 +644,134 @@
       const name = document.getElementById("staff-name").value.trim();
       const dept = document.getElementById("staff-dept").value;
       const target = parseInt(document.getElementById("staff-target").value, 10) || 10;
-      if (!name) return toast("Enter staff name. Try again.", false);
+      if (!name) return toast("Enter staff name.", false);
       state.globalStaffCounter += 1;
-      const seq = String(state.globalStaffCounter).padStart(3, "0");
-      const code = `${dept}-${seq}`;
-      state.staff.push({
-        code,
-        name,
-        dept,
-        dailyTarget: target,
-        soldToday: 0,
-        password: "1234",
-        lastGpsFlag: "Pending Check"
-      });
+      const code = `${dept}-${String(state.globalStaffCounter).padStart(3, "0")}`;
+      state.staff.push({ code, name, dept, dailyTarget: target, soldToday: 0, password: "1234", lastGpsFlag: "Pending" });
       await persistState();
       document.getElementById("staff-name").value = "";
-      toast(`Employee created successfully (${code}).`, true);
-      renderStaff();
-      renderTargets();
-      populateSelects();
+      toast(`Employee created (${code}).`, true);
+      renderStaff(); renderTargets(); populateSelects();
     };
 
     window.resetStaffPassword = async code => {
-      if (session.role !== "admin") return;
       const s = state.staff.find(x => x.code === code);
       if (!s) return;
       s.password = "1234";
       await persistState();
-      toast(`Password reset to 1234 for ${code}.`, true);
+      toast(`Password reset to 1234 (${code}).`, true);
     };
 
     window.adminImpersonate = code => {
-      if (session.role !== "admin") return;
       const s = state.staff.find(x => x.code === code);
       if (!s) return;
       session = { role: "staff", code: s.code, name: s.name };
-      renderHeader();
-      renderCrm();
-      toast(`Switched to ${s.name} (${s.code}) via Admin code bypass.`, true);
+      renderHeader(); renderCrm();
     };
 
-    window.addOrUpdateInventory = async () => {
-      if (session.role !== "admin") return toast("Only Admin can add or edit items.", false);
+    window.addInventoryItem = async () => {
+      if (session.role !== "admin") return toast("Admin only.", false);
       const name = document.getElementById("inv-name").value.trim();
       const category = document.getElementById("inv-cat").value;
       const price = Number(document.getElementById("inv-price").value);
-      const cost = Number(document.getElementById("inv-cost").value);
-      const stock = parseInt(document.getElementById("inv-stock").value, 10);
-      if (!name || Number.isNaN(price) || Number.isNaN(stock)) {
-        return toast("Invalid item details. Try again.", false);
+      const cost = Number(document.getElementById("inv-cost").value) || 0;
+      const stock = Math.max(0, parseInt(document.getElementById("inv-stock").value, 10) || 0);
+      const file = document.getElementById("inv-media").files[0];
+      if (!name || Number.isNaN(price)) return toast("Enter name and price.", false);
+      let media = "", mediaType = "image";
+      if (file) {
+        media = await fileToDataUrl(file);
+        mediaType = file.type.startsWith("video/") ? "video" : "image";
       }
-      state.inventory.push({
-        id: "itm-" + Date.now(),
-        name,
-        category,
-        price,
-        cost: Number.isNaN(cost) ? 0 : cost,
-        stock: Math.max(0, stock),
-        ratings: []
-      });
+      state.inventory.push({ id: "itm-" + Date.now() + "-" + Math.random().toString(36).slice(2,6), name, category, price, cost, stock, media, mediaType, ratings: [] });
       await persistState();
-      toast("Inventory item saved.", true);
-      renderInventory();
-      renderCatalog();
-      populateSelects();
+      toast("Item saved.", true);
+      renderInventory(); renderCatalog(); populateSelects();
     };
 
-    window.adjustStock = async (id, delta) => {
-      if (session.role !== "admin") return toast("Only Admin can edit stock/prices.", false);
+    window.saveRowEdit = async id => {
+      if (session.role !== "admin") return toast("Admin only.", false);
       const item = state.inventory.find(i => i.id === id);
       if (!item) return;
-      item.stock = Math.max(0, item.stock + delta);
+      item.name = document.getElementById(`edit-name-${id}`).value.trim() || item.name;
+      item.category = document.getElementById(`edit-cat-${id}`).value;
+      item.price = Number(document.getElementById(`edit-price-${id}`).value) || 0;
+      item.cost = Number(document.getElementById(`edit-cost-${id}`).value) || 0;
+      item.stock = Math.max(0, parseInt(document.getElementById(`edit-stock-${id}`).value, 10) || 0);
+      const f = document.getElementById(`edit-media-${id}`).files[0];
+      if (f) {
+        item.media = await fileToDataUrl(f);
+        item.mediaType = f.type.startsWith("video/") ? "video" : "image";
+      }
       await persistState();
-      renderInventory();
-      renderCatalog();
+      toast(`Updated ${item.name}.`, true);
+      renderCatalog(); populateSelects();
     };
 
-    window.editPrice = async id => {
-      if (session.role !== "admin") return toast("Only Admin can set price tags.", false);
-      const item = state.inventory.find(i => i.id === id);
-      if (!item) return;
-      const next = prompt(`New price tag (KSh) for ${item.name}:`, item.price);
-      if (next === null) return;
-      const val = Number(next);
-      if (Number.isNaN(val) || val < 0) return toast("Invalid price.", false);
-      item.price = val;
+    window.importBulkInventory = async () => {
+      if (session.role !== "admin") return toast("Admin only.", false);
+      const lines = document.getElementById("bulk-csv").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let count = 0;
+      for (const line of lines) {
+        const [name, category = "Clothes", price = 0, cost = 0, stock = 0] = line.split(/[,|\t]/).map(s => s.trim());
+        if (!name) continue;
+        const existing = state.inventory.find(i => i.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          existing.category = ["Shoes","Clothes","Laundry"].includes(category) ? category : existing.category;
+          existing.price = Number(price) || existing.price;
+          existing.cost = Number(cost) || existing.cost;
+          existing.stock = Math.max(0, parseInt(stock, 10) || 0);
+        } else {
+          state.inventory.push({
+            id: "itm-" + Date.now() + "-" + count,
+            name, category: ["Shoes","Clothes","Laundry"].includes(category) ? category : "Clothes",
+            price: Number(price) || 0, cost: Number(cost) || 0, stock: Math.max(0, parseInt(stock, 10) || 0),
+            media: "", mediaType: "image", ratings: []
+          });
+        }
+        count++;
+      }
       await persistState();
-      toast("Price updated.", true);
-      renderInventory();
-      renderCatalog();
+      toast(`Imported/updated ${count} items.`, true);
+      renderInventory(); renderCatalog(); populateSelects();
+    };
+
+    window.exportBulkInventory = () => {
+      const csv = state.inventory.map(i => `${i.name},${i.category},${i.price},${i.cost},${i.stock}`).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "freshfit-inventory.csv";
+      a.click();
     };
 
     window.recordSale = async () => {
-      const itemId = document.getElementById("sale-item").value;
+      const item = state.inventory.find(i => i.id === document.getElementById("sale-item").value);
       const qty = parseInt(document.getElementById("sale-qty").value, 10) || 1;
-      const code = document.getElementById("sale-staff").value;
-      const item = state.inventory.find(i => i.id === itemId);
-      if (!item || item.stock < qty) return toast("Insufficient stock or Sold Out.", false);
+      const staff = state.staff.find(x => x.code === document.getElementById("sale-staff").value);
+      if (!item || item.stock < qty) return toast("Sold out / insufficient stock.", false);
       item.stock -= qty;
-      const s = state.staff.find(x => x.code === code);
-      if (s) s.soldToday += qty;
+      if (staff) staff.soldToday += qty;
       await persistState();
-      toast(`Recorded ${qty} × ${item.name}.`, true);
-      renderInventory();
-      renderCatalog();
-      renderTargets();
+      toast("Sale recorded.", true);
+      renderInventory(); renderCatalog(); renderTargets();
     };
 
     window.addExpense = async () => {
       const reason = document.getElementById("exp-reason").value.trim();
       const amount = Number(document.getElementById("exp-amount").value);
-      if (!reason || Number.isNaN(amount) || amount <= 0) {
-        return toast("Expenses not added successfully. Try again.", false);
-      }
+      if (!reason || !amount) return toast("Expenses not added. Try again.", false);
       state.expenses.push({ date: new Date().toLocaleDateString(), reason, amount });
       await persistState();
-      document.getElementById("exp-reason").value = "";
-      document.getElementById("exp-amount").value = "";
       toast("Expenses added successfully.", true);
       renderExpenses();
     };
 
     window.saveSettings = async () => {
       if (session.role !== "admin") return toast("Admin only.", false);
+      const f = document.getElementById("set-hero-media").files[0];
+      let heroMedia = state.settings.heroMedia, heroMediaType = state.settings.heroMediaType;
+      if (f) { heroMedia = await fileToDataUrl(f); heroMediaType = f.type.startsWith("video/") ? "video" : "image"; }
       state.settings = {
         phone: document.getElementById("set-phone").value.trim() || state.settings.phone,
         sms: document.getElementById("set-sms").value.trim() || state.settings.sms,
@@ -833,46 +779,40 @@
         facebook: document.getElementById("set-fb").value.trim() || state.settings.facebook,
         instagram: document.getElementById("set-ig").value.trim() || state.settings.instagram,
         x: document.getElementById("set-x").value.trim() || state.settings.x,
-        linkedin: document.getElementById("set-li").value.trim() || state.settings.linkedin
+        linkedin: document.getElementById("set-li").value.trim() || state.settings.linkedin,
+        heroMedia, heroMediaType
       };
       await persistState();
-      toast("Contact & social details saved.", true);
+      toast("Saved.", true);
       renderFooter();
     };
 
     function renderHeader() {
-      const badge = document.getElementById("session-badge");
-      const logout = document.getElementById("logout-btn");
-      if (session.role === "admin") {
-        badge.textContent = `Admin: ${session.name}`;
-        badge.className = "pill pill-green";
-        logout.classList.remove("hidden");
-      } else if (session.role === "staff") {
-        badge.textContent = `Staff: ${session.name} (${session.code})`;
-        badge.className = "pill pill-purple";
-        logout.classList.remove("hidden");
-      } else {
-        badge.textContent = "Storefront Guest";
-        badge.className = "pill pill-purple";
-        logout.classList.add("hidden");
-      }
+      const b = document.getElementById("session-badge");
+      const l = document.getElementById("logout-btn");
+      if (session.role === "admin") { b.textContent = "Admin"; b.className = "pill pill-green"; l.classList.remove("hidden"); }
+      else if (session.role === "staff") { b.textContent = session.code; b.className = "pill pill-purple"; l.classList.remove("hidden"); }
+      else { b.textContent = "Guest"; b.className = "pill pill-purple"; l.classList.add("hidden"); }
     }
 
     function renderCatalog() {
-      const grid = document.getElementById("catalog-grid");
       const items = state.inventory.filter(i => catalogFilter === "ALL" || i.category === catalogFilter);
-      grid.innerHTML = items.map(item => {
-        const soldOut = item.stock <= 0;
-        const avg = item.ratings.length ? (item.ratings.reduce((a, b) => a + b, 0) / item.ratings.length).toFixed(1) : "New";
+      document.getElementById("catalog-grid").innerHTML = items.map(i => {
+        const soldOut = i.stock <= 0;
+        const avg = i.ratings.length ? (i.ratings.reduce((a, b) => a + b, 0) / i.ratings.length).toFixed(1) : "New";
+        const media = i.mediaType === "video" && i.media
+          ? `<video src="${i.media}" class="media-box" muted loop playsinline></video>`
+          : `<img src="${i.media || "https://via.placeholder.com/400x200/2a0b14/86efac?text=FreshFit+%26+Wash"}" class="media-box" alt="${i.name}" />`;
         return `
-          <div class="card" onclick="openItemModal('${item.id}')" style="cursor:pointer;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="pill pill-purple">${item.category}</span>
-              <span class="pill ${soldOut ? "pill-red" : "pill-green"}">${soldOut ? "SOLD OUT" : `${item.stock} left`}</span>
+          <div class="card" onclick="openItemModal('${i.id}')" style="cursor:pointer;">
+            ${media}
+            <div style="display:flex;justify-content:space-between;">
+              <span class="pill pill-purple">${i.category}</span>
+              <span class="pill ${soldOut ? "pill-red" : "pill-green"}">${soldOut ? "SOLD OUT" : `${i.stock} left`}</span>
             </div>
-            <h3 style="margin:12px 0 6px;">${item.name}</h3>
-            <div style="font-size:1.15rem;font-weight:800;color:#86efac;">KSh ${Number(item.price).toLocaleString()}</div>
-            <div style="margin-top:8px;color:var(--text-muted);font-size:0.85rem;">Rating: ${avg} ★ • Tap for details &amp; ratings</div>
+            <h3 style="margin:10px 0 4px;">${i.name}</h3>
+            <div style="font-weight:800;color:#86efac;">KSh ${Number(i.price).toLocaleString()}</div>
+            <div style="color:var(--text-muted);font-size:0.84rem;margin-top:4px;">${avg} ★</div>
           </div>
         `;
       }).join("");
@@ -882,35 +822,27 @@
       const isAdmin = session.role === "admin";
       document.getElementById("admin-activity-builder").classList.toggle("hidden", !isAdmin);
       document.getElementById("admin-inv-form").classList.toggle("hidden", !isAdmin);
+      document.getElementById("bulk-panel").classList.toggle("hidden", !isAdmin);
       document.getElementById("admin-inv-lock-note").classList.toggle("hidden", isAdmin);
       document.getElementById("tab-exp-btn").classList.toggle("hidden", !isAdmin);
       document.getElementById("tab-set-btn").classList.toggle("hidden", !isAdmin);
-      populateSelects();
-      renderActivities();
-      renderTargets();
-      renderInventory();
-      renderStaff();
-      renderExpenses();
+      populateSelects(); renderActivities(); renderTargets(); renderInventory(); renderStaff(); renderExpenses();
     }
 
     function populateSelects() {
-      const staffOpts = state.staff.map(s => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join("");
-      document.getElementById("act-staff").innerHTML = staffOpts || `<option value="">No staff yet</option>`;
-      document.getElementById("sale-staff").innerHTML = staffOpts || `<option value="">ADMIN</option>`;
-      document.getElementById("sale-item").innerHTML = state.inventory
-        .map(i => `<option value="${i.id}" ${i.stock <= 0 ? "disabled" : ""}>${i.name} (${i.stock <= 0 ? "SOLD OUT" : `${i.stock} left`})</option>`)
-        .join("");
+      const opts = state.staff.map(s => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join("");
+      document.getElementById("act-staff").innerHTML = opts || `<option value="">None</option>`;
+      document.getElementById("sale-staff").innerHTML = opts || `<option value="">ADMIN</option>`;
+      document.getElementById("sale-item").innerHTML = state.inventory.map(i => `<option value="${i.id}" ${i.stock <= 0 ? "disabled" : ""}>${i.name} (${i.stock <= 0 ? "SOLD OUT" : i.stock})</option>`).join("");
     }
 
     function renderActivities() {
-      const visible = session.role === "admin" ? state.activities : state.activities.filter(a => a.staffCode === session.code);
-      document.getElementById("activities-tbody").innerHTML = visible.map(a => `
+      const list = session.role === "admin" ? state.activities : state.activities.filter(a => a.staffCode === session.code);
+      document.getElementById("activities-tbody").innerHTML = list.map(a => `
         <tr>
-          <td>${a.title}</td>
-          <td>${a.staffCode}</td>
-          <td>${a.place}</td>
+          <td>${a.title}</td><td>${a.staffCode}</td><td>${a.place}</td>
           <td><span class="pill ${a.proximityCls || "pill-amber"}">${a.proximity || a.status}</span></td>
-          <td>${a.status !== "Completed" ? `<button class="btn-green" onclick="completeActivity('${a.id}')">Complete (GPS)</button>` : "Done"}</td>
+          <td>${a.status !== "Completed" ? `<button class="btn-green" onclick="completeActivity('${a.id}')">GPS Check</button>` : "Done"}</td>
         </tr>
       `).join("") || `<tr><td colspan="5">No activities yet.</td></tr>`;
     }
@@ -919,86 +851,60 @@
       document.getElementById("targets-tbody").innerHTML = state.staff.map(s => {
         const pct = Math.min(100, Math.round((s.soldToday / Math.max(1, s.dailyTarget)) * 100));
         return `<tr><td>${s.name}</td><td>${s.code}</td><td>${s.dailyTarget}</td><td>${s.soldToday}</td><td><span class="pill pill-green">${pct}%</span></td></tr>`;
-      }).join("") || `<tr><td colspan="5">No staff targets yet.</td></tr>`;
+      }).join("") || `<tr><td colspan="5">No staff yet.</td></tr>`;
     }
 
     function renderInventory() {
       const isAdmin = session.role === "admin";
-      document.getElementById("inventory-tbody").innerHTML = state.inventory.map(i => {
-        const margin = i.price - (i.cost || 0);
-        return `
-          <tr>
-            <td>${i.name}</td>
-            <td>${i.category}</td>
-            <td>KSh ${i.price}</td>
-            <td>KSh ${i.cost || 0}</td>
-            <td><span class="pill pill-purple">KSh ${margin}</span></td>
-            <td>${i.stock <= 0 ? `<span class="pill pill-red">SOLD OUT</span>` : i.stock}</td>
-            <td>
-              ${isAdmin ? `
-                <button class="btn-outline" onclick="adjustStock('${i.id}', 1)">+1</button>
-                <button class="btn-outline" onclick="adjustStock('${i.id}', -1)">-1</button>
-                <button class="btn-green" onclick="editPrice('${i.id}')">Price</button>
-              ` : `<span class="pill pill-amber">Read-Only</span>`}
-            </td>
-          </tr>
-        `;
-      }).join("");
+      document.getElementById("inventory-tbody").innerHTML = state.inventory.map(i => `
+        <tr>
+          <td><input id="edit-media-${i.id}" type="file" accept="image/*,video/*" ${isAdmin ? "" : "disabled"} /></td>
+          <td><input id="edit-name-${i.id}" value="${i.name}" ${isAdmin ? "" : "disabled"} /></td>
+          <td>
+            <select id="edit-cat-${i.id}" ${isAdmin ? "" : "disabled"}>
+              <option ${i.category === "Shoes" ? "selected" : ""}>Shoes</option>
+              <option ${i.category === "Clothes" ? "selected" : ""}>Clothes</option>
+              <option ${i.category === "Laundry" ? "selected" : ""}>Laundry</option>
+            </select>
+          </td>
+          <td><input id="edit-price-${i.id}" type="number" value="${i.price}" ${isAdmin ? "" : "disabled"} /></td>
+          <td><input id="edit-cost-${i.id}" type="number" value="${i.cost || 0}" ${isAdmin ? "" : "disabled"} /></td>
+          <td><input id="edit-stock-${i.id}" type="number" min="0" value="${i.stock}" ${isAdmin ? "" : "disabled"} /></td>
+          <td>${isAdmin ? `<button class="btn-green" onclick="saveRowEdit('${i.id}')">Save</button>` : `<span class="pill pill-amber">Read-Only</span>`}</td>
+        </tr>
+      `).join("");
     }
 
     function renderStaff() {
       document.getElementById("staff-tbody").innerHTML = state.staff.map(s => `
         <tr>
-          <td><strong>${s.code}</strong></td>
-          <td>${s.name}</td>
-          <td>${s.dept}</td>
-          <td>${s.dailyTarget}</td>
+          <td><strong>${s.code}</strong></td><td>${s.name}</td><td>${s.dept}</td><td>${s.dailyTarget}</td>
           <td><span class="pill pill-purple">${s.lastGpsFlag}</span></td>
-          <td>
-            ${session.role === "admin" ? `
-              <button class="btn-purple" onclick="adminImpersonate('${s.code}')">Open by Code</button>
-              <button class="btn-outline" onclick="resetStaffPassword('${s.code}')">Reset Pass</button>
-            ` : "—"}
-          </td>
+          <td>${session.role === "admin" ? `<button class="btn-purple" onclick="adminImpersonate('${s.code}')">Open</button> <button class="btn-outline" onclick="resetStaffPassword('${s.code}')">Reset</button>` : "—"}</td>
         </tr>
-      `).join("") || `<tr><td colspan="6">No staff created yet.</td></tr>`;
+      `).join("") || `<tr><td colspan="6">No staff yet.</td></tr>`;
     }
 
     function renderExpenses() {
       const total = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
       document.getElementById("exp-summary").textContent = `Total Expenses: KSh ${total.toLocaleString()}`;
-      document.getElementById("expenses-tbody").innerHTML = state.expenses.map(e => `
-        <tr><td>${e.date}</td><td>${e.reason}</td><td>KSh ${Number(e.amount).toLocaleString()}</td></tr>
-      `).join("") || `<tr><td colspan="3">No expenses logged yet.</td></tr>`;
+      document.getElementById("expenses-tbody").innerHTML = state.expenses.map(e => `<tr><td>${e.date}</td><td>${e.reason}</td><td>KSh ${Number(e.amount).toLocaleString()}</td></tr>`).join("") || `<tr><td colspan="3">No expenses yet.</td></tr>`;
     }
 
     function renderFooter() {
       const s = state.settings;
       document.getElementById("hdr-phone").textContent = s.phone;
-      document.getElementById("set-phone").value = s.phone;
-      document.getElementById("set-sms").value = s.sms;
-      document.getElementById("set-wa").value = s.whatsapp;
-      document.getElementById("set-fb").value = s.facebook;
-      document.getElementById("set-ig").value = s.instagram;
-      document.getElementById("set-x").value = s.x;
-      document.getElementById("set-li").value = s.linkedin;
-
-      document.getElementById("footer-contacts").innerHTML =
-        `Call: <strong>${s.phone}</strong> • SMS: <strong>${s.sms}</strong> • WhatsApp: <strong>${s.whatsapp}</strong>`;
-      document.getElementById("footer-socials").innerHTML = [
-        ["Facebook", s.facebook],
-        ["Instagram", s.instagram],
-        ["X", s.x],
-        ["LinkedIn", s.linkedin]
-      ].map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener" class="pill pill-purple" style="text-decoration:none;">${label}</a>`).join("");
+      ["phone","sms","wa","fb","ig","x","li"].forEach(k => {
+        const map = { phone:"phone", sms:"sms", wa:"whatsapp", fb:"facebook", ig:"instagram", x:"x", li:"linkedin" };
+        const el = document.getElementById(`set-${k}`);
+        if (el) el.value = s[map[k]];
+      });
+      document.getElementById("footer-contacts").innerHTML = `Call: <strong>${s.phone}</strong> • SMS: <strong>${s.sms}</strong> • WhatsApp: <strong>${s.whatsapp}</strong>`;
+      document.getElementById("footer-socials").innerHTML = [["Facebook",s.facebook],["Instagram",s.instagram],["X",s.x],["LinkedIn",s.linkedin]]
+        .map(([l,u]) => `<a href="${u}" target="_blank" rel="noopener" class="pill pill-purple" style="text-decoration:none;">${l}</a>`).join("");
     }
 
-    function renderAll() {
-      renderHeader();
-      renderCatalog();
-      renderFooter();
-    }
-
+    function renderAll() { renderHeader(); renderCatalog(); renderFooter(); }
     initFirebase();
   </script>
 </body>
