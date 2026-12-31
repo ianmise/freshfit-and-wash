@@ -9,12 +9,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='22' font-weight='bold'%3EFF%3C/text%3E%3C/svg%3E"
   />
-
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-  />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
   <style>
     :root {
@@ -28,6 +23,7 @@
       --green-hover: #15803d;
       --red: #dc2626;
       --red-hover: #b91c1c;
+      --amber: #d97706;
       --sky-accent: #0284c7;
       --radius: 14px;
     }
@@ -57,7 +53,6 @@
       backdrop-filter: blur(10px);
       border-bottom: 2px solid var(--sky-accent);
     }
-
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; }
     .brand-badge { background: var(--green); color: #fff; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; }
     .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -73,10 +68,10 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
-
     .pill-admin { background: rgba(22, 163, 74, 0.25); border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
     .pill-staff { background: rgba(124, 58, 237, 0.25); border-color: rgba(167, 139, 250, 0.55); color: #ddd6fe; }
     .pill-alert { background: rgba(217, 119, 6, 0.25); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .pill-danger { background: rgba(220, 38, 38, 0.25); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
 
     button, input, select, textarea { font: inherit; color: var(--text); }
     button {
@@ -94,8 +89,7 @@
     .btn-red:hover { background: var(--red-hover); }
     .btn-sky { background: var(--sky-accent); border-color: transparent; color: #fff; }
 
-    .container { max-width: 1240px; margin: 0 auto; padding: 22px 18px 60px; }
-
+    .container { max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px; }
     .hero {
       background: linear-gradient(135deg, #0c4a6e 0%, #0f172a 100%);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -104,7 +98,7 @@
       margin-bottom: 18px;
     }
     .hero h1 { margin: 0 0 10px; font-size: 1.75rem; }
-    .hero p { margin: 0 0 10px; line-height: 1.55; color: #e0f2fe; max-width: 820px; }
+    .hero p { margin: 0 0 10px; line-height: 1.55; color: #e0f2fe; max-width: 860px; }
 
     .card {
       background: var(--surface);
@@ -113,9 +107,9 @@
       padding: 18px;
       margin-bottom: 18px;
     }
-
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 
     .product-card {
@@ -126,12 +120,7 @@
       display: flex;
       flex-direction: column;
     }
-    .product-card img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      background: #0b1220;
-    }
+    .product-card img { width: 100%; height: 190px; object-fit: cover; background: #0b1220; }
     .product-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .product-price { font-size: 1.05rem; font-weight: 800; color: #86efac; }
 
@@ -144,6 +133,7 @@
       padding: 10px 12px;
       width: 100%;
     }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
 
     .password-wrap { position: relative; display: flex; align-items: center; }
     .password-wrap input { padding-right: 44px; }
@@ -152,11 +142,12 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab-btn.active { background: var(--green); border-color: transparent; color: #fff; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .table-wrap { overflow-x: auto; }
     .inline-input { padding: 6px 8px; border-radius: 8px; min-width: 90px; }
     .thumb-sm { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: #0b1220; }
+    .done-row { opacity: 0.72; background: rgba(22, 163, 74, 0.08); }
 
     #activity-map {
       width: 100%;
@@ -209,6 +200,7 @@
       margin-top: 12px;
       font-weight: 600;
     }
+    .success-box a { color: #86efac; font-weight: 700; }
 
     .modal-backdrop {
       position: fixed;
@@ -223,10 +215,11 @@
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
 
-    .toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+    .toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
     .toast { padding: 11px 14px; border-radius: 10px; background: #0f172a; border: 1px solid var(--border); font-size: 0.9rem; }
-    .toast.error { border-color: rgba(248, 113, 113, 0.7); color: #fecaca; }
-    .toast.success { border-color: rgba(74, 222, 128, 0.7); color: #bbf7d0; }
+    .toast.error { border-color: rgba(248, 113, 113, 0.8); color: #fecaca; }
+    .toast.warn { border-color: rgba(251, 191, 36, 0.8); color: #fde68a; }
+    .toast.success { border-color: rgba(74, 222, 128, 0.8); color: #bbf7d0; }
 
     .footer {
       text-align: center;
@@ -238,7 +231,7 @@
     }
     .footer a { color: #7dd3fc; text-decoration: none; }
     .footer a:hover { text-decoration: underline; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -285,17 +278,23 @@
         </p>
       </div>
 
-      <!-- Photo Catalog with Prices -->
+      <!-- Photo Catalog -->
       <div class="card">
         <h2>Shoes, Clothes &amp; Laundry Services</h2>
         <p class="muted">Select any item below to prefill your order/delivery form, or log in as Admin to upload your own photos.</p>
         <div id="storefront-catalog-grid" class="catalog-grid"></div>
       </div>
 
-      <!-- Order / Delivery Request Form -->
+      <!-- Order / Pickup / Delivery Form -->
       <div class="card">
         <h2>Request an Order, Pickup or Delivery</h2>
-        <p class="muted">Your personal details are strictly confidential and visible <strong>only to the Admin</strong>.</p>
+        <p class="muted">
+          Your personal details are confidential and visible <strong>only to the Admin</strong>.
+          For urgent pickups or deliveries, feel free to reach us on
+          <a href="tel:+254700000000" style="color:#7dd3fc;">Call</a>,
+          <a href="sms:+254700000000" style="color:#7dd3fc;">SMS</a>, or
+          <a href="https://wa.me/254700000000" target="_blank" rel="noopener" style="color:#7dd3fc;">WhatsApp</a>.
+        </p>
         <form id="order-form" onsubmit="submitCustomerRequest(event)">
           <div class="grid-3">
             <div class="field">
@@ -315,18 +314,22 @@
               <input id="req-qty" type="number" min="1" value="1" required />
             </div>
           </div>
-          <div class="grid-3">
+          <div class="grid-4">
             <div class="field">
               <label for="req-name">Full Name</label>
               <input id="req-name" required placeholder="e.g. Jane Mwangi" />
             </div>
             <div class="field">
-              <label for="req-location">Place of Delivery / Pickup</label>
-              <input id="req-location" required placeholder="e.g. JKUAT Gate A, Juja" />
-            </div>
-            <div class="field">
               <label for="req-phone">Phone Number</label>
               <input id="req-phone" required placeholder="e.g. +254 7XX XXX XXX" />
+            </div>
+            <div class="field">
+              <label for="req-email">Email (Optional)</label>
+              <input id="req-email" type="email" placeholder="e.g. jane@example.com" />
+            </div>
+            <div class="field">
+              <label for="req-location">Place of Delivery / Pickup</label>
+              <input id="req-location" required placeholder="e.g. JKUAT Gate A, Juja" />
             </div>
           </div>
           <div class="field">
@@ -335,7 +338,11 @@
           </div>
           <button type="submit" class="btn-green">Save Details &amp; Submit Request</button>
           <div id="order-success-box" class="success-box">
-            Details saved successfully. We shall get in touch with you as soon as possible.
+            We have received your order/pickup/delivery. We shall call you for further details.
+            Need immediate help?
+            <a href="tel:+254700000000">Call</a> •
+            <a href="sms:+254700000000">SMS</a> •
+            <a href="https://wa.me/254700000000" target="_blank" rel="noopener">WhatsApp</a>.
           </div>
         </form>
       </div>
@@ -388,12 +395,14 @@
         </button>
         <button class="tab-btn" id="tab-btn-requests" data-tab="requests" onclick="switchCrmTab('requests')">Client Requests (Admin)</button>
         <button class="tab-btn" id="tab-btn-inventory" data-tab="inventory" onclick="switchCrmTab('inventory')">Inventory &amp; Photos (Admin)</button>
+        <button class="tab-btn" id="tab-btn-expenses" data-tab="expenses" onclick="switchCrmTab('expenses')">Expenses Ledger (Admin)</button>
         <button class="tab-btn" id="tab-btn-staff" data-tab="staff" onclick="switchCrmTab('staff')">Staff &amp; Codes</button>
         <button class="tab-btn" id="tab-btn-media" data-tab="media">Media Upload</button>
       </div>
 
+      <!-- ACTIVITIES & MAP -->
       <div id="crm-tab-activities" class="card">
-        <h3>Activities &amp; GPS Verification (100m At / 300m Near / &gt;300m Away)</h3>
+        <h3>Activities &amp; GPS Verification (At &le;100m / Near &le;300m / Not at location &gt;300m)</h3>
         <div class="grid-3">
           <div class="field"><input id="act-title" placeholder="Activity title" /></div>
           <div class="field"><select id="act-staff"></select></div>
@@ -419,13 +428,20 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Activity</th><th>Staff</th><th>Target Pin</th><th>Status</th><th>Update / GPS</th></tr>
+              <tr>
+                <th>Activity</th>
+                <th>Staff</th>
+                <th>Target Pin &amp; Distance</th>
+                <th>Status</th>
+                <th>Update / GPS Check-In</th>
+              </tr>
             </thead>
             <tbody id="activities-body"></tbody>
           </table>
         </div>
       </div>
 
+      <!-- NOTIFICATIONS -->
       <div id="crm-tab-notifications" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
           <h3 style="margin:0;">Admin Notifications</h3>
@@ -434,23 +450,35 @@
         <div id="notifications-list"></div>
       </div>
 
+      <!-- FEEDBACK -->
       <div id="crm-tab-feedback" class="card hidden">
         <h3>Client Feedback Moderation (Admin Only)</h3>
         <div id="admin-feedback-list"></div>
       </div>
 
+      <!-- CLIENT REQUESTS (ORDERED TOP-TO-BOTTOM) -->
       <div id="crm-tab-requests" class="card hidden">
-        <h3>Confidential Client Requests (Admin Only)</h3>
+        <h3>Confidential Client Requests — Ordered Top-to-Bottom (Admin Only)</h3>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Time</th><th>Type</th><th>Name</th><th>Phone</th><th>Location</th><th>Item &amp; Notes</th><th>Status</th></tr>
+              <tr>
+                <th>Done</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Place of Delivery</th>
+                <th>Type &amp; Item</th>
+                <th>Follow-Up Note</th>
+                <th>Action</th>
+              </tr>
             </thead>
             <tbody id="requests-body"></tbody>
           </table>
         </div>
       </div>
 
+      <!-- INVENTORY -->
       <div id="crm-tab-inventory" class="card hidden">
         <h3>Inventory, Photos &amp; Prices (Admin Only)</h3>
         <div class="grid-3" style="margin-bottom:12px;">
@@ -485,6 +513,30 @@
         </div>
       </div>
 
+      <!-- EXPENSES LEDGER -->
+      <div id="crm-tab-expenses" class="card hidden">
+        <h3>Expenses Ledger (Admin Only)</h3>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <input id="exp-title" placeholder="Expense (e.g. Detergent, Fuel)" />
+          <select id="exp-cat">
+            <option value="Supplies">Supplies</option>
+            <option value="Transport">Transport</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Other">Other</option>
+          </select>
+          <input id="exp-amount" type="number" placeholder="Amount (KES)" />
+          <button class="btn-green" onclick="addExpense()">+ Add Expense</button>
+        </div>
+        <div class="pill pill-alert" style="margin-bottom:12px;">Total Expenses: KES <span id="expenses-total">0</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Expense</th><th>Category</th><th>Amount (KES)</th><th>Action</th></tr></thead>
+            <tbody id="expenses-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STAFF -->
       <div id="crm-tab-staff" class="card hidden">
         <h3>Staff &amp; Sequential Codes (LL- / SS- / CC-)</h3>
         <div class="grid-3">
@@ -507,6 +559,7 @@
         </div>
       </div>
 
+      <!-- MEDIA -->
       <div id="crm-tab-media" class="card hidden">
         <h3>Photo / Video Proof Upload</h3>
         <div class="field">
@@ -592,39 +645,12 @@
     const DEFAULT_STATE = {
       lastEmployeeSeq: 0,
       inventory: [
-        {
-          sku: "FF-001",
-          name: "Sneaker Deep Clean",
-          category: "Laundry",
-          price: 650,
-          stock: 100,
-          photo: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=75"
-        },
-        {
-          sku: "FF-002",
-          name: "Canvas & Leather Shoes",
-          category: "Shoes",
-          price: 2400,
-          stock: 25,
-          photo: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=75"
-        },
-        {
-          sku: "FF-003",
-          name: "Casual Hoodie & Denim Set",
-          category: "Clothing",
-          price: 1850,
-          stock: 30,
-          photo: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=75"
-        },
-        {
-          sku: "FF-004",
-          name: "Duvet Cleaning",
-          category: "Laundry",
-          price: 550,
-          stock: 80,
-          photo: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=800&q=75"
-        }
+        { sku: "FF-001", name: "Sneaker Deep Clean", category: "Laundry", price: 650, stock: 100, photo: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=75" },
+        { sku: "FF-002", name: "Canvas & Leather Shoes", category: "Shoes", price: 2400, stock: 25, photo: FALLBACK_PHOTO },
+        { sku: "FF-003", name: "Casual Hoodie & Denim Set", category: "Clothing", price: 1850, stock: 30, photo: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=75" },
+        { sku: "FF-004", name: "Duvet Cleaning", category: "Laundry", price: 550, stock: 80, photo: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=800&q=75" }
       ],
+      expenses: [],
       staff: [],
       activities: [],
       requests: [],
@@ -643,28 +669,17 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("freshfit_state_v5");
+        const raw = localStorage.getItem("freshfit_state_v6");
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...structuredClone(DEFAULT_STATE),
-            ...parsed,
-            inventory: Array.isArray(parsed.inventory) && parsed.inventory.length ? parsed.inventory : structuredClone(DEFAULT_STATE.inventory)
-          };
+          const p = JSON.parse(raw);
+          state = { ...structuredClone(DEFAULT_STATE), ...p, inventory: Array.isArray(p.inventory) && p.inventory.length ? p.inventory : structuredClone(DEFAULT_STATE.inventory) };
         }
       } catch (_) {}
     }
-
-    function saveLocalState() {
-      try { localStorage.setItem("freshfit_state_v5", JSON.stringify(state)); } catch (_) {}
-    }
-
+    function saveLocalState() { try { localStorage.setItem("freshfit_state_v6", JSON.stringify(state)); } catch (_) {} }
     async function persistState() {
       saveLocalState();
-      if (db) {
-        try { await setDoc(doc(db, "freshfit", "appState"), state, { merge: true }); }
-        catch (err) { console.warn("Firestore sync skipped:", err.message); }
-      }
+      if (db) { try { await setDoc(doc(db, "freshfit", "appState"), state, { merge: true }); } catch (e) { console.warn(e.message); } }
     }
 
     async function initFirebase() {
@@ -675,18 +690,12 @@
         const auth = getAuth(app);
         db = getFirestore(app);
         await signInAnonymously(auth);
-
         const authSnap = await getDoc(doc(db, "freshfit", "authConfig"));
         if (authSnap.exists()) {
           remoteAuth = { ...remoteAuth, ...authSnap.data() };
           remoteAuthLoaded = true;
-          note.textContent = remoteAuth.active
-            ? "Connected to Firestore authConfig."
-            : "Firestore authConfig found, but 'active' is disabled.";
-        } else {
-          note.textContent = "Firestore document freshfit/authConfig not found.";
-        }
-
+          note.textContent = remoteAuth.active ? "Connected to Firestore authConfig." : "Firestore authConfig found, but 'active' is disabled.";
+        } else { note.textContent = "Firestore document freshfit/authConfig not found."; }
         onSnapshot(doc(db, "freshfit", "appState"), snap => {
           if (snap.exists()) {
             state = { ...structuredClone(DEFAULT_STATE), ...snap.data() };
@@ -694,9 +703,7 @@
             if (session.role === "admin") maybeShowAdminBanner();
           }
         });
-      } catch (err) {
-        note.textContent = `Auth config error: ${err.message}`;
-      }
+      } catch (err) { note.textContent = `Auth config error: ${err.message}`; }
     }
 
     function showToast(msg, type = "info") {
@@ -705,7 +712,7 @@
       el.className = `toast ${type}`;
       el.textContent = msg;
       wrap.appendChild(el);
-      setTimeout(() => el.remove(), 3800);
+      setTimeout(() => el.remove(), 4500);
     }
 
     function fileToCompressedDataUrl(file, maxW = 640) {
@@ -718,8 +725,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", 0.78));
           };
           img.onerror = reject;
@@ -732,50 +738,32 @@
 
     window.openLoginModal = () => document.getElementById("login-modal").classList.add("open");
     window.closeLoginModal = () => document.getElementById("login-modal").classList.remove("open");
-    window.togglePasswordVisibility = () => {
-      const i = document.getElementById("login-pass");
-      i.type = i.type === "password" ? "text" : "password";
-    };
+    window.togglePasswordVisibility = () => { const i = document.getElementById("login-pass"); i.type = i.type === "password" ? "text" : "password"; };
 
     window.performLogin = () => {
       const id = document.getElementById("login-id").value.trim();
       const pass = document.getElementById("login-pass").value.trim();
-
       const expectedAdmin = String(remoteAuth.adminUsername || "Ian Misee").trim().toLowerCase();
       const expectedPass = String(remoteAuth.adminPassword || "").trim();
 
       if (remoteAuthLoaded && remoteAuth.active && id.toLowerCase() === expectedAdmin && pass === expectedPass && pass.length > 0) {
         session = { role: "admin", user: remoteAuth.adminUsername || "Ian Misee" };
         bannerDismissed = false;
-        closeLoginModal();
-        updateAuthUi();
-        renderAll();
-        switchView("crm");
-        maybeShowAdminBanner();
+        closeLoginModal(); updateAuthUi(); renderAll(); switchView("crm"); maybeShowAdminBanner();
         showToast("Signed in as Admin", "success");
         return;
       }
-
       const staffMember = (state.staff || []).find(s => s.code.toLowerCase() === id.toLowerCase() && s.active !== false);
       if (staffMember && pass === String(staffMember.password || "1234").trim()) {
         session = { role: "staff", user: staffMember };
-        closeLoginModal();
-        updateAuthUi();
-        renderAll();
-        switchView("crm");
+        closeLoginModal(); updateAuthUi(); renderAll(); switchView("crm");
         showToast(`Signed in as ${staffMember.code}`, "success");
         return;
       }
-
       showToast("Invalid credentials", "error");
     };
 
-    window.logout = () => {
-      session = { role: "guest", user: null };
-      updateAuthUi();
-      switchView("storefront");
-      showToast("Signed out");
-    };
+    window.logout = () => { session = { role: "guest", user: null }; updateAuthUi(); switchView("storefront"); showToast("Signed out"); };
 
     function updateAuthUi() {
       const isAdmin = session.role === "admin";
@@ -789,7 +777,7 @@
       document.getElementById("btn-login").classList.toggle("hidden", session.role !== "guest");
       document.getElementById("btn-logout").classList.toggle("hidden", session.role === "guest");
 
-      ["tab-btn-notifications", "tab-btn-feedback", "tab-btn-requests", "tab-btn-inventory", "tab-btn-staff"].forEach(id => {
+      ["tab-btn-notifications", "tab-btn-feedback", "tab-btn-requests", "tab-btn-inventory", "tab-btn-expenses", "tab-btn-staff"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", !isAdmin);
       });
 
@@ -810,9 +798,7 @@
         document.getElementById("banner-title").textContent = `${unread} Unread Admin Notification${unread === 1 ? "" : "s"}`;
         document.getElementById("banner-desc").textContent = latest ? latest.message : "Review in Notifications.";
         banner.style.display = "flex";
-      } else {
-        banner.style.display = "none";
-      }
+      } else { banner.style.display = "none"; }
     }
 
     window.dismissBanner = () => { bannerDismissed = true; document.getElementById("admin-notif-banner").style.display = "none"; };
@@ -826,107 +812,75 @@
     };
 
     window.switchCrmTab = tab => {
-      if (["notifications", "feedback", "requests", "inventory", "staff"].includes(tab) && session.role !== "admin") {
+      if (["notifications", "feedback", "requests", "inventory", "expenses", "staff"].includes(tab) && session.role !== "admin") {
         return showToast("Admin only — confidential", "error");
       }
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      ["activities", "notifications", "feedback", "requests", "inventory", "staff", "media"].forEach(n => {
+      ["activities", "notifications", "feedback", "requests", "inventory", "expenses", "staff", "media"].forEach(n => {
         document.getElementById(`crm-tab-${n}`).classList.toggle("hidden", n !== tab);
       });
       if (tab === "activities") setTimeout(() => ensureMap(), 150);
     };
 
-    window.selectItemForOrder = name => {
-      document.getElementById("req-item").value = name;
-      document.getElementById("order-form").scrollIntoView({ behavior: "smooth" });
-    };
-
-    window.addInventoryItemWithPhoto = async () => {
-      if (session.role !== "admin") return;
-      const sku = document.getElementById("new-sku").value.trim() || `FF-${String(state.inventory.length + 1).padStart(3, "0")}`;
-      const name = document.getElementById("new-name").value.trim();
-      const category = document.getElementById("new-cat").value;
-      const price = Number(document.getElementById("new-price").value || 0);
-      const stock = Number(document.getElementById("new-stock").value || 0);
-      const file = document.getElementById("new-photo").files?.[0];
-      if (!name) return showToast("Enter item name", "error");
-
-      const photo = file ? await fileToCompressedDataUrl(file) : FALLBACK_PHOTO;
-      state.inventory.unshift({ sku, name, category, price, stock, photo });
-      await persistState();
-      ["new-sku", "new-name", "new-price", "new-stock", "new-photo"].forEach(id => { document.getElementById(id).value = ""; });
-      renderAll();
-      showToast("Item added with photo", "success");
-    };
-
-    window.replaceItemPhoto = async (idx, file) => {
-      if (session.role !== "admin" || !file) return;
-      state.inventory[idx].photo = await fileToCompressedDataUrl(file);
-      await persistState();
-      renderAll();
-      showToast("Photo updated", "success");
-    };
-
-    window.updateInventoryField = async (idx, field, val) => {
-      if (session.role !== "admin") return;
-      state.inventory[idx][field] = field === "price" || field === "stock" ? Number(val) : val;
-      await persistState();
-      renderCatalog();
-    };
-
-    window.deleteInventoryRow = async idx => {
-      if (session.role !== "admin") return;
-      state.inventory.splice(idx, 1);
-      await persistState();
-      renderAll();
-    };
-
-    window.exportInventoryCsv = () => {
-      const lines = ["sku,name,category,price,stock"];
-      state.inventory.forEach(i => lines.push([i.sku, i.name, i.category, i.price, i.stock].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
-      a.download = "freshfit-inventory.csv";
-      a.click();
-    };
-
-    window.importInventoryCsv = async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const rows = (await file.text()).split(/\r?\n/).filter(Boolean);
-      const delim = rows[0]?.includes("\t") ? "\t" : ",";
-      state.inventory = rows.slice(1).map(line => {
-        const c = line.split(delim).map(x => x.replace(/^"|"$/g, "").trim());
-        return { sku: c[0] || `FF-${Date.now()}`, name: c[1] || "Item", category: c[2] || "General", price: Number(c[3] || 0), stock: Number(c[4] || 0), photo: FALLBACK_PHOTO };
-      });
-      await persistState();
-      renderAll();
-      showToast(`Imported ${state.inventory.length} items`, "success");
-    };
+    window.selectItemForOrder = name => { document.getElementById("req-item").value = name; document.getElementById("order-form").scrollIntoView({ behavior: "smooth" }); };
 
     window.submitCustomerRequest = async e => {
       e.preventDefault();
       const now = new Date().toISOString();
-      const reqObj = {
+      const type = document.getElementById("req-type").value;
+      const item = document.getElementById("req-item").value;
+      const qty = Number(document.getElementById("req-qty").value || 1);
+      const customerName = document.getElementById("req-name").value.trim();
+      const phone = document.getElementById("req-phone").value.trim();
+      const email = document.getElementById("req-email").value.trim();
+      const location = document.getElementById("req-location").value.trim();
+      const notes = document.getElementById("req-notes").value.trim();
+
+      state.requests.unshift({
         id: `REQ-${Date.now()}`,
-        type: document.getElementById("req-type").value,
-        item: document.getElementById("req-item").value,
-        qty: Number(document.getElementById("req-qty").value || 1),
-        customerName: document.getElementById("req-name").value.trim(),
-        location: document.getElementById("req-location").value.trim(),
-        phone: document.getElementById("req-phone").value.trim(),
-        notes: document.getElementById("req-notes").value.trim(),
-        status: "Pending",
+        type, item, qty, customerName, phone, email, location, notes,
+        followUp: "Call later",
+        done: false,
         createdAt: now
-      };
-      state.requests.unshift(reqObj);
-      state.notifications.unshift({ id: `NOTIF-${Date.now()}`, type: reqObj.type, message: `New ${reqObj.type} from ${reqObj.customerName} (${reqObj.item}) at ${reqObj.location}.`, read: false, createdAt: now });
+      });
+      state.notifications.unshift({
+        id: `NOTIF-${Date.now()}`,
+        type,
+        message: `${type} request — Name: ${customerName} | Phone: ${phone}${email ? ` | Email: ${email}` : ""} | Place: ${location} (${qty}x ${item}).`,
+        read: false,
+        createdAt: now
+      });
       bannerDismissed = false;
       await persistState();
       e.target.reset();
       document.getElementById("order-success-box").style.display = "block";
       updateAuthUi();
-      showToast("Details saved successfully. We shall get in touch with you as soon as possible.", "success");
+      showToast("Order/pickup/delivery saved. Admin notified.", "success");
+    };
+
+    window.updateRequestFollowUp = async (id, followUp) => {
+      const r = state.requests.find(x => x.id === id);
+      if (!r) return;
+      r.followUp = followUp;
+      await persistState();
+      renderAll();
+    };
+
+    window.toggleRequestDone = async (id, done) => {
+      const r = state.requests.find(x => x.id === id);
+      if (!r) return;
+      r.done = done;
+      if (done) r.followUp = "Delivered";
+      await persistState();
+      renderAll();
+      showToast(done ? `Marked ${r.customerName} as done` : `Reopened ${r.customerName}`, "success");
+    };
+
+    window.deleteRequest = async id => {
+      if (session.role !== "admin") return;
+      state.requests = state.requests.filter(x => x.id !== id);
+      await persistState();
+      renderAll();
     };
 
     window.submitFeedback = async e => {
@@ -948,10 +902,61 @@
     window.markNotificationRead = async id => { const n = state.notifications.find(x => x.id === id); if (n) n.read = true; await persistState(); renderAll(); };
     window.markAllNotificationsRead = async () => { state.notifications.forEach(n => { n.read = true; }); await persistState(); renderAll(); };
 
+    window.addInventoryItemWithPhoto = async () => {
+      if (session.role !== "admin") return;
+      const sku = document.getElementById("new-sku").value.trim() || `FF-${String(state.inventory.length + 1).padStart(3, "0")}`;
+      const name = document.getElementById("new-name").value.trim();
+      const category = document.getElementById("new-cat").value;
+      const price = Number(document.getElementById("new-price").value || 0);
+      const stock = Number(document.getElementById("new-stock").value || 0);
+      const file = document.getElementById("new-photo").files?.[0];
+      if (!name) return showToast("Enter item name", "error");
+      const photo = file ? await fileToCompressedDataUrl(file) : FALLBACK_PHOTO;
+      state.inventory.unshift({ sku, name, category, price, stock, photo });
+      await persistState();
+      ["new-sku", "new-name", "new-price", "new-stock", "new-photo"].forEach(id => { document.getElementById(id).value = ""; });
+      renderAll(); showToast("Item added with photo", "success");
+    };
+
+    window.replaceItemPhoto = async (idx, file) => { if (session.role === "admin" && file) { state.inventory[idx].photo = await fileToCompressedDataUrl(file); await persistState(); renderAll(); } };
+    window.updateInventoryField = async (idx, field, val) => { if (session.role === "admin") { state.inventory[idx][field] = field === "price" || field === "stock" ? Number(val) : val; await persistState(); renderCatalog(); } };
+    window.deleteInventoryRow = async idx => { if (session.role === "admin") { state.inventory.splice(idx, 1); await persistState(); renderAll(); } };
+
+    window.exportInventoryCsv = () => {
+      const lines = ["sku,name,category,price,stock"];
+      state.inventory.forEach(i => lines.push([i.sku, i.name, i.category, i.price, i.stock].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+      a.download = "freshfit-inventory.csv"; a.click();
+    };
+
+    window.importInventoryCsv = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const rows = (await file.text()).split(/\r?\n/).filter(Boolean);
+      const delim = rows[0]?.includes("\t") ? "\t" : ",";
+      state.inventory = rows.slice(1).map(line => {
+        const c = line.split(delim).map(x => x.replace(/^"|"$/g, "").trim());
+        return { sku: c[0] || `FF-${Date.now()}`, name: c[1] || "Item", category: c[2] || "General", price: Number(c[3] || 0), stock: Number(c[4] || 0), photo: FALLBACK_PHOTO };
+      });
+      await persistState(); renderAll(); showToast(`Imported ${state.inventory.length} items`, "success");
+    };
+
+    window.addExpense = async () => {
+      if (session.role !== "admin") return;
+      const title = document.getElementById("exp-title").value.trim();
+      const category = document.getElementById("exp-cat").value;
+      const amount = Number(document.getElementById("exp-amount").value || 0);
+      if (!title || amount <= 0) return showToast("Enter expense title and amount", "error");
+      state.expenses.unshift({ id: `EXP-${Date.now()}`, title, category, amount, date: new Date().toISOString() });
+      await persistState();
+      document.getElementById("exp-title").value = ""; document.getElementById("exp-amount").value = "";
+      renderAll(); showToast("Expense added", "success");
+    };
+    window.deleteExpense = async id => { if (session.role === "admin") { state.expenses = state.expenses.filter(e => e.id !== id); await persistState(); renderAll(); } };
+
     function ensureMap() {
       if (session.role === "guest" || typeof L === "undefined") return;
-      const el = document.getElementById("activity-map");
-      if (!el) return;
+      const el = document.getElementById("activity-map"); if (!el) return;
       if (!mapInstance) {
         mapInstance = L.map("activity-map").setView([JUJA_CENTER.lat, JUJA_CENTER.lng], 15);
         const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 19 });
@@ -988,24 +993,43 @@
       const title = document.getElementById("act-title").value.trim();
       const lat = Number(document.getElementById("act-lat").value), lng = Number(document.getElementById("act-lng").value);
       if (!title || Number.isNaN(lat) || Number.isNaN(lng)) return showToast("Enter title and pick map pin", "error");
-      state.activities.unshift({ id: `ACT-${Date.now()}`, title, staffCode: document.getElementById("act-staff").value, label: document.getElementById("act-label").value.trim() || "Pin", lat, lng, status: document.getElementById("act-status").value });
-      await persistState(); renderActivities(); showToast("Activity scheduled", "success");
+      state.activities.unshift({ id: `ACT-${Date.now()}`, title, staffCode: document.getElementById("act-staff").value, label: document.getElementById("act-label").value.trim() || "Pin", lat, lng, status: document.getElementById("act-status").value, distanceMeters: null, proximity: "" });
+      await persistState(); renderActivities(); showToast("Activity saved", "success");
     };
 
-    window.updateActivityStatus = async (id, s) => { const a = state.activities.find(x => x.id === id); if (a) a.status = s; await persistState(); renderActivities(); };
+    window.updateActivityStatus = async (id, s) => {
+      const a = state.activities.find(x => x.id === id); if (!a) return;
+      a.status = s;
+      if (s === "Completed") {
+        state.notifications.unshift({ id: `NOTIF-ACT-${Date.now()}`, type: "Activity", message: `Activity "${a.title}" (${a.staffCode}) marked Completed${a.proximity ? ` — ${a.proximity} (${a.distanceMeters}m)` : ""}.`, read: false, createdAt: new Date().toISOString() });
+        bannerDismissed = false;
+      }
+      await persistState(); renderAll();
+    };
+
     window.completeActivityWithGps = id => {
       const a = state.activities.find(x => x.id === id);
-      navigator.geolocation?.getCurrentPosition(async pos => {
+      if (!a || !navigator.geolocation) return showToast("Geolocation unavailable", "error");
+      navigator.geolocation.getCurrentPosition(async pos => {
         const d = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, a.lat, a.lng));
-        a.status = `Completed (${d <= 100 ? "At" : d <= 300 ? "Near" : "Not at location"}, ${d}m)`;
-        await persistState(); renderActivities();
-      });
+        const proximity = d <= 100 ? "At location" : d <= 300 ? "Near location" : "Not at location";
+        a.distanceMeters = d;
+        a.proximity = proximity;
+        a.status = "Completed";
+        state.notifications.unshift({ id: `NOTIF-GPS-${Date.now()}`, type: "GPS Check-In", message: `Activity "${a.title}" (${a.staffCode}) completed — ${proximity} (${d}m from target).`, read: false, createdAt: new Date().toISOString() });
+        bannerDismissed = false;
+        await persistState(); renderAll();
+        if (proximity === "Not at location") {
+          showToast(`Warning: Not at location! You are ${d}m away from the target pin.`, "warn");
+        } else {
+          showToast(`Completed: ${proximity} (${d}m away). Admin notified.`, "success");
+        }
+      }, () => showToast("GPS permission failed", "error"));
     };
 
     window.createStaff = async () => {
       if (session.role !== "admin") return;
-      const name = document.getElementById("staff-name").value.trim();
-      if (!name) return;
+      const name = document.getElementById("staff-name").value.trim(); if (!name) return;
       state.lastEmployeeSeq = (state.lastEmployeeSeq || 0) + 1;
       const dept = document.getElementById("staff-dept").value;
       state.staff.push({ code: `${dept}-${String(state.lastEmployeeSeq).padStart(3, "0")}`, name, dept, password: document.getElementById("staff-pass").value.trim() || "1234", active: true });
@@ -1014,9 +1038,7 @@
 
     window.requestMediaPermissions = async () => {
       let ok = false;
-      for (const c of [{ video: true }, { audio: true }]) {
-        try { const s = await navigator.mediaDevices.getUserMedia(c); s.getTracks().forEach(t => t.stop()); ok = true; } catch (_) {}
-      }
+      for (const c of [{ video: true }, { audio: true }]) { try { const s = await navigator.mediaDevices.getUserMedia(c); s.getTracks().forEach(t => t.stop()); ok = true; } catch (_) {} }
       showToast(ok ? "Media permissions granted" : "Blocked by browser/OS; file upload still works", ok ? "success" : "error");
     };
 
@@ -1064,9 +1086,38 @@
             <td><input type="file" accept="image/*" onchange="replaceItemPhoto(${idx},this.files?.[0])" /></td>
             <td><button class="btn-red" onclick="deleteInventoryRow(${idx})">Delete</button></td>
           </tr>`).join("");
-        document.getElementById("requests-body").innerHTML = state.requests.length ? state.requests.map(r => `<tr><td>${new Date(r.createdAt).toLocaleString()}</td><td>${esc(r.type)}</td><td>${esc(r.customerName)}</td><td>${esc(r.phone)}</td><td>${esc(r.location)}</td><td>${esc(r.item)} (x${r.qty})</td><td>${esc(r.status)}</td></tr>`).join("") : `<tr><td colspan="7" class="muted">No requests yet.</td></tr>`;
+
+        const orderedRequests = [...(state.requests || [])].sort((a, b) => String(a.customerName || "").localeCompare(String(b.customerName || "")));
+        document.getElementById("requests-body").innerHTML = orderedRequests.length ? orderedRequests.map(r => {
+          const cleanPhone = String(r.phone || "").replace(/[^+\d]/g, "");
+          return `
+            <tr class="${r.done ? "done-row" : ""}">
+              <td><input type="checkbox" ${r.done ? "checked" : ""} onchange="toggleRequestDone('${r.id}', this.checked)" title="Mark as done" /></td>
+              <td><strong>${esc(r.customerName)}</strong></td>
+              <td><a href="tel:${esc(cleanPhone)}" style="color:#7dd3fc;">${esc(r.phone)}</a></td>
+              <td>${r.email ? esc(r.email) : `<span class="muted">—</span>`}</td>
+              <td>${esc(r.location)}</td>
+              <td>${esc(r.type)}: ${esc(r.item)} (x${r.qty})${r.notes ? `<div class="muted">${esc(r.notes)}</div>` : ""}</td>
+              <td>
+                <select class="inline-input" onchange="updateRequestFollowUp('${r.id}', this.value)">
+                  <option value="Call later" ${r.followUp === "Call later" ? "selected" : ""}>Call later</option>
+                  <option value="Call back again" ${r.followUp === "Call back again" ? "selected" : ""}>Call back again</option>
+                  <option value="Not reachable" ${r.followUp === "Not reachable" ? "selected" : ""}>Not reachable</option>
+                  <option value="Delivered" ${r.followUp === "Delivered" ? "selected" : ""}>Delivered</option>
+                </select>
+              </td>
+              <td><button class="btn-red" onclick="deleteRequest('${r.id}')">Delete</button></td>
+            </tr>`;
+        }).join("") : `<tr><td colspan="8" class="muted">No requests yet.</td></tr>`;
+
+        const totalExp = (state.expenses || []).reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        document.getElementById("expenses-total").textContent = String(totalExp);
+        document.getElementById("expenses-body").innerHTML = (state.expenses || []).length ? state.expenses.map(e => `
+          <tr><td>${new Date(e.date).toLocaleDateString()}</td><td>${esc(e.title)}</td><td>${esc(e.category)}</td><td>${e.amount}</td><td><button class="btn-red" onclick="deleteExpense('${e.id}')">Delete</button></td></tr>
+        `).join("") : `<tr><td colspan="5" class="muted">No expenses logged yet.</td></tr>`;
+
         document.getElementById("admin-feedback-list").innerHTML = state.feedback.length ? state.feedback.map(f => `<div class="notif-item ${f.approved ? "" : "unread"}"><div><strong>${esc(f.name)}</strong> ${f.contact ? `<span class="muted">(${esc(f.contact)})</span>` : ""}<div>${esc(f.text)}</div></div><div style="display:flex;gap:6px;">${f.approved ? "" : `<button class="btn-green" onclick="approveFeedback('${f.id}')">Approve</button>`}<button class="btn-red" onclick="deleteFeedback('${f.id}')">Delete</button></div></div>`).join("") : `<p class="muted">No feedback yet.</p>`;
-        document.getElementById("notifications-list").innerHTML = state.notifications.length ? state.notifications.map(n => `<div class="notif-item ${n.read ? "" : "unread"}"><div><strong>${esc(n.message)}</strong><div class="muted">${new Date(n.createdAt).toLocaleString()}</div></div>${n.read ? `<span class="muted">Read</span>` : `<button onclick="markNotificationRead('${n.id}')">Mark Read</button>`}</div>`).join("") : `<p class="muted">No notifications yet.</p>`;
+        document.getElementById("notifications-list").innerHTML = state.notifications.length ? state.notifications.map(n => `<div class="notif-item ${n.read ? "" : "unread"}"><div><span class="pill pill-alert">${esc(n.type)}</span> <strong style="margin-left:6px;">${esc(n.message)}</strong><div class="muted">${new Date(n.createdAt).toLocaleString()}</div></div>${n.read ? `<span class="muted">Read</span>` : `<button onclick="markNotificationRead('${n.id}')">Mark Read</button>`}</div>`).join("") : `<p class="muted">No notifications yet.</p>`;
       }
 
       renderStaff();
@@ -1080,19 +1131,25 @@
     }
 
     function renderActivities() {
-      document.getElementById("activities-body").innerHTML = state.activities.length ? state.activities.map(a => `
-        <tr>
-          <td>${esc(a.title)}</td><td>${esc(a.staffCode)}</td><td>${esc(a.label)} (${a.lat}, ${a.lng})</td>
-          <td><span class="pill ${String(a.status).startsWith("Completed") ? "pill-admin" : "pill-alert"}">${esc(a.status)}</span></td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
-            <select class="inline-input" onchange="updateActivityStatus('${a.id}',this.value)">
-              <option value="Scheduled" ${a.status === "Scheduled" ? "selected" : ""}>Scheduled</option>
-              <option value="Pending" ${a.status === "Pending" ? "selected" : ""}>Pending</option>
-              <option value="Completed" ${String(a.status).startsWith("Completed") ? "selected" : ""}>Completed</option>
-            </select>
-            <button onclick="completeActivityWithGps('${a.id}')">GPS Check-In</button>
-          </td>
-        </tr>`).join("") : `<tr><td colspan="5" class="muted">No activities yet.</td></tr>`;
+      document.getElementById("activities-body").innerHTML = state.activities.length ? state.activities.map(a => {
+        const distText = typeof a.distanceMeters === "number" ? ` • ${a.proximity} (${a.distanceMeters}m)` : "";
+        const pillClass = a.proximity === "Not at location" ? "pill-danger" : String(a.status).startsWith("Completed") ? "pill-admin" : "pill-alert";
+        return `
+          <tr>
+            <td>${esc(a.title)}</td>
+            <td>${esc(a.staffCode)}</td>
+            <td>${esc(a.label)} (${a.lat}, ${a.lng})<div class="muted">${esc(distText.replace(/^ • /, ""))}</div></td>
+            <td><span class="pill ${pillClass}">${esc(a.status)}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <select class="inline-input" onchange="updateActivityStatus('${a.id}',this.value)">
+                <option value="Pending" ${a.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Scheduled" ${a.status === "Scheduled" ? "selected" : ""}>Scheduled</option>
+                <option value="Completed" ${a.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+              <button onclick="completeActivityWithGps('${a.id}')">GPS Check-In</button>
+            </td>
+          </tr>`;
+      }).join("") : `<tr><td colspan="5" class="muted">No activities yet.</td></tr>`;
     }
 
     initFirebase().then(() => { updateAuthUi(); renderAll(); });
