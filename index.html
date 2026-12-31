@@ -23,7 +23,6 @@
       --green-hover: #15803d;
       --red: #dc2626;
       --red-hover: #b91c1c;
-      --amber: #d97706;
       --sky-accent: #0284c7;
       --radius: 14px;
     }
@@ -134,6 +133,24 @@
       width: 100%;
     }
     input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+
+    .preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      margin-bottom: 12px;
+    }
+    .preview-box img {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0b1220;
+    }
 
     .password-wrap { position: relative; display: flex; align-items: center; }
     .password-wrap input { padding-right: 44px; }
@@ -278,14 +295,12 @@
         </p>
       </div>
 
-      <!-- Photo Catalog -->
       <div class="card">
         <h2>Shoes, Clothes &amp; Laundry Services</h2>
         <p class="muted">Select any item below to prefill your order/delivery form, or log in as Admin to upload your own photos.</p>
         <div id="storefront-catalog-grid" class="catalog-grid"></div>
       </div>
 
-      <!-- Order / Pickup / Delivery Form -->
       <div class="card">
         <h2>Request an Order, Pickup or Delivery</h2>
         <p class="muted">
@@ -347,7 +362,6 @@
         </form>
       </div>
 
-      <!-- Feedback -->
       <div class="grid-2">
         <div class="card">
           <h3>Share Your Feedback</h3>
@@ -376,7 +390,6 @@
         </div>
       </div>
 
-      <!-- 16 FAQs -->
       <div class="card">
         <h3>Frequently Asked Questions (FAQs)</h3>
         <div id="faq-container"></div>
@@ -456,7 +469,7 @@
         <div id="admin-feedback-list"></div>
       </div>
 
-      <!-- CLIENT REQUESTS (ORDERED TOP-TO-BOTTOM) -->
+      <!-- CLIENT REQUESTS -->
       <div id="crm-tab-requests" class="card hidden">
         <h3>Confidential Client Requests — Ordered Top-to-Bottom (Admin Only)</h3>
         <div class="table-wrap">
@@ -478,7 +491,7 @@
         </div>
       </div>
 
-      <!-- INVENTORY -->
+      <!-- INVENTORY & PHOTOS -->
       <div id="crm-tab-inventory" class="card hidden">
         <h3>Inventory, Photos &amp; Prices (Admin Only)</h3>
         <div class="grid-3" style="margin-bottom:12px;">
@@ -493,8 +506,19 @@
         <div class="grid-3" style="margin-bottom:12px;">
           <input id="new-price" type="number" placeholder="Price (KES)" />
           <input id="new-stock" type="number" placeholder="Stock" />
-          <input id="new-photo" type="file" accept="image/*" />
+          <input id="new-photo" type="file" accept="image/*" onchange="previewNewItemPhoto(event)" />
         </div>
+
+        <!-- Preview + Delete before uploading -->
+        <div id="new-photo-preview-box" class="preview-box hidden">
+          <img id="new-photo-preview-img" src="" alt="Preview" />
+          <div style="flex:1;">
+            <strong>Image Preview</strong>
+            <div class="muted">Inspect this photo before saving. Delete it to pick another.</div>
+          </div>
+          <button type="button" class="btn-red" onclick="clearNewItemPhoto()">Delete Photo</button>
+        </div>
+
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
           <button class="btn-green" onclick="addInventoryItemWithPhoto()">+ Add Item with Photo</button>
           <button onclick="exportInventoryCsv()">Export CSV</button>
@@ -561,7 +585,7 @@
 
       <!-- MEDIA -->
       <div id="crm-tab-media" class="card hidden">
-        <h3>Photo / Video Proof Upload</h3>
+        <h3>Photo / Video Proof Upload (Preview &amp; Delete)</h3>
         <div class="field">
           <label>Upload Photo or Video from Gallery/Device</label>
           <input type="file" accept="image/*,video/*" multiple onchange="handleMediaFiles(event)" />
@@ -607,7 +631,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { initializeFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const JUJA_CENTER = { lat: -1.0912, lng: 37.0117 };
 
@@ -666,20 +690,40 @@
     let mapInstance = null;
     let mapMarker = null;
     let bannerDismissed = false;
+    let pendingNewPhotoDataUrl = "";
+    let mediaItems = [];
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("freshfit_state_v6");
+        const raw = localStorage.getItem("freshfit_state_v7");
         if (raw) {
           const p = JSON.parse(raw);
-          state = { ...structuredClone(DEFAULT_STATE), ...p, inventory: Array.isArray(p.inventory) && p.inventory.length ? p.inventory : structuredClone(DEFAULT_STATE.inventory) };
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...p,
+            inventory: Array.isArray(p.inventory) && p.inventory.length ? p.inventory : structuredClone(DEFAULT_STATE.inventory)
+          };
         }
       } catch (_) {}
     }
-    function saveLocalState() { try { localStorage.setItem("freshfit_state_v6", JSON.stringify(state)); } catch (_) {} }
+    function saveLocalState() { try { localStorage.setItem("freshfit_state_v7", JSON.stringify(state)); } catch (_) {} }
+
     async function persistState() {
       saveLocalState();
-      if (db) { try { await setDoc(doc(db, "freshfit", "appState"), state, { merge: true }); } catch (e) { console.warn(e.message); } }
+      if (!db) return;
+      try {
+        // Keep payload under Firestore 1MB limit by compacting any huge photos
+        const safeState = {
+          ...state,
+          inventory: (state.inventory || []).map(i => ({
+            ...i,
+            photo: typeof i.photo === "string" && i.photo.length > 260000 ? FALLBACK_PHOTO : i.photo
+          }))
+        };
+        await setDoc(doc(db, "freshfit", "appState"), safeState, { merge: true });
+      } catch (e) {
+        console.warn("Firestore write skipped (saved locally):", e.message);
+      }
     }
 
     async function initFirebase() {
@@ -688,22 +732,34 @@
       try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        db = getFirestore(app);
+        db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
         await signInAnonymously(auth);
+
         const authSnap = await getDoc(doc(db, "freshfit", "authConfig"));
         if (authSnap.exists()) {
           remoteAuth = { ...remoteAuth, ...authSnap.data() };
           remoteAuthLoaded = true;
           note.textContent = remoteAuth.active ? "Connected to Firestore authConfig." : "Firestore authConfig found, but 'active' is disabled.";
-        } else { note.textContent = "Firestore document freshfit/authConfig not found."; }
-        onSnapshot(doc(db, "freshfit", "appState"), snap => {
-          if (snap.exists()) {
-            state = { ...structuredClone(DEFAULT_STATE), ...snap.data() };
-            renderAll();
-            if (session.role === "admin") maybeShowAdminBanner();
+        } else {
+          note.textContent = "Firestore document freshfit/authConfig not found.";
+        }
+
+        onSnapshot(
+          doc(db, "freshfit", "appState"),
+          snap => {
+            if (snap.exists()) {
+              state = { ...structuredClone(DEFAULT_STATE), ...snap.data() };
+              renderAll();
+              if (session.role === "admin") maybeShowAdminBanner();
+            }
+          },
+          err => {
+            console.warn("Firestore listener paused (using local storage):", err.message);
           }
-        });
-      } catch (err) { note.textContent = `Auth config error: ${err.message}`; }
+        );
+      } catch (err) {
+        note.textContent = `Auth config error: ${err.message}`;
+      }
     }
 
     function showToast(msg, type = "info") {
@@ -715,7 +771,7 @@
       setTimeout(() => el.remove(), 4500);
     }
 
-    function fileToCompressedDataUrl(file, maxW = 640) {
+    function fileToCompressedDataUrl(file, maxW = 540) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -726,7 +782,7 @@
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.78));
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -735,6 +791,21 @@
         reader.readAsDataURL(file);
       });
     }
+
+    window.previewNewItemPhoto = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return clearNewItemPhoto();
+      pendingNewPhotoDataUrl = await fileToCompressedDataUrl(file);
+      document.getElementById("new-photo-preview-img").src = pendingNewPhotoDataUrl;
+      document.getElementById("new-photo-preview-box").classList.remove("hidden");
+    };
+
+    window.clearNewItemPhoto = () => {
+      pendingNewPhotoDataUrl = "";
+      document.getElementById("new-photo").value = "";
+      document.getElementById("new-photo-preview-img").src = "";
+      document.getElementById("new-photo-preview-box").classList.add("hidden");
+    };
 
     window.openLoginModal = () => document.getElementById("login-modal").classList.add("open");
     window.closeLoginModal = () => document.getElementById("login-modal").classList.remove("open");
@@ -837,18 +908,13 @@
       const notes = document.getElementById("req-notes").value.trim();
 
       state.requests.unshift({
-        id: `REQ-${Date.now()}`,
-        type, item, qty, customerName, phone, email, location, notes,
-        followUp: "Call later",
-        done: false,
-        createdAt: now
+        id: `REQ-${Date.now()}`, type, item, qty, customerName, phone, email, location, notes,
+        followUp: "Call later", done: false, createdAt: now
       });
       state.notifications.unshift({
-        id: `NOTIF-${Date.now()}`,
-        type,
+        id: `NOTIF-${Date.now()}`, type,
         message: `${type} request — Name: ${customerName} | Phone: ${phone}${email ? ` | Email: ${email}` : ""} | Place: ${location} (${qty}x ${item}).`,
-        read: false,
-        createdAt: now
+        read: false, createdAt: now
       });
       bannerDismissed = false;
       await persistState();
@@ -858,30 +924,12 @@
       showToast("Order/pickup/delivery saved. Admin notified.", "success");
     };
 
-    window.updateRequestFollowUp = async (id, followUp) => {
-      const r = state.requests.find(x => x.id === id);
-      if (!r) return;
-      r.followUp = followUp;
-      await persistState();
-      renderAll();
-    };
-
+    window.updateRequestFollowUp = async (id, followUp) => { const r = state.requests.find(x => x.id === id); if (r) { r.followUp = followUp; await persistState(); renderAll(); } };
     window.toggleRequestDone = async (id, done) => {
       const r = state.requests.find(x => x.id === id);
-      if (!r) return;
-      r.done = done;
-      if (done) r.followUp = "Delivered";
-      await persistState();
-      renderAll();
-      showToast(done ? `Marked ${r.customerName} as done` : `Reopened ${r.customerName}`, "success");
+      if (r) { r.done = done; if (done) r.followUp = "Delivered"; await persistState(); renderAll(); showToast(done ? `Marked ${r.customerName} as done` : `Reopened ${r.customerName}`, "success"); }
     };
-
-    window.deleteRequest = async id => {
-      if (session.role !== "admin") return;
-      state.requests = state.requests.filter(x => x.id !== id);
-      await persistState();
-      renderAll();
-    };
+    window.deleteRequest = async id => { if (session.role === "admin") { state.requests = state.requests.filter(x => x.id !== id); await persistState(); renderAll(); } };
 
     window.submitFeedback = async e => {
       e.preventDefault();
@@ -897,9 +945,9 @@
       showToast("Feedback submitted for admin approval", "success");
     };
 
-    window.approveFeedback = async id => { const f = state.feedback.find(x => x.id === id); if (f) f.approved = true; await persistState(); renderAll(); };
+    window.approveFeedback = async id => { const f = state.feedback.find(x => x.id === id); if (f) { f.approved = true; await persistState(); renderAll(); } };
     window.deleteFeedback = async id => { state.feedback = state.feedback.filter(x => x.id !== id); await persistState(); renderAll(); };
-    window.markNotificationRead = async id => { const n = state.notifications.find(x => x.id === id); if (n) n.read = true; await persistState(); renderAll(); };
+    window.markNotificationRead = async id => { const n = state.notifications.find(x => x.id === id); if (n) { n.read = true; await persistState(); renderAll(); } };
     window.markAllNotificationsRead = async () => { state.notifications.forEach(n => { n.read = true; }); await persistState(); renderAll(); };
 
     window.addInventoryItemWithPhoto = async () => {
@@ -909,13 +957,14 @@
       const category = document.getElementById("new-cat").value;
       const price = Number(document.getElementById("new-price").value || 0);
       const stock = Number(document.getElementById("new-stock").value || 0);
-      const file = document.getElementById("new-photo").files?.[0];
       if (!name) return showToast("Enter item name", "error");
-      const photo = file ? await fileToCompressedDataUrl(file) : FALLBACK_PHOTO;
+      const photo = pendingNewPhotoDataUrl || FALLBACK_PHOTO;
       state.inventory.unshift({ sku, name, category, price, stock, photo });
       await persistState();
-      ["new-sku", "new-name", "new-price", "new-stock", "new-photo"].forEach(id => { document.getElementById(id).value = ""; });
-      renderAll(); showToast("Item added with photo", "success");
+      ["new-sku", "new-name", "new-price", "new-stock"].forEach(id => { document.getElementById(id).value = ""; });
+      clearNewItemPhoto();
+      renderAll();
+      showToast("Item added with photo", "success");
     };
 
     window.replaceItemPhoto = async (idx, file) => { if (session.role === "admin" && file) { state.inventory[idx].photo = await fileToCompressedDataUrl(file); await persistState(); renderAll(); } };
@@ -1013,17 +1062,12 @@
       navigator.geolocation.getCurrentPosition(async pos => {
         const d = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, a.lat, a.lng));
         const proximity = d <= 100 ? "At location" : d <= 300 ? "Near location" : "Not at location";
-        a.distanceMeters = d;
-        a.proximity = proximity;
-        a.status = "Completed";
+        a.distanceMeters = d; a.proximity = proximity; a.status = "Completed";
         state.notifications.unshift({ id: `NOTIF-GPS-${Date.now()}`, type: "GPS Check-In", message: `Activity "${a.title}" (${a.staffCode}) completed — ${proximity} (${d}m from target).`, read: false, createdAt: new Date().toISOString() });
         bannerDismissed = false;
         await persistState(); renderAll();
-        if (proximity === "Not at location") {
-          showToast(`Warning: Not at location! You are ${d}m away from the target pin.`, "warn");
-        } else {
-          showToast(`Completed: ${proximity} (${d}m away). Admin notified.`, "success");
-        }
+        if (proximity === "Not at location") showToast(`Warning: Not at location! You are ${d}m away.`, "warn");
+        else showToast(`Completed: ${proximity} (${d}m away). Admin notified.`, "success");
       }, () => showToast("GPS permission failed", "error"));
     };
 
@@ -1043,12 +1087,29 @@
     };
 
     window.handleMediaFiles = e => {
-      const box = document.getElementById("media-preview"); box.innerHTML = "";
       [...(e.target.files || [])].forEach(f => {
-        const url = URL.createObjectURL(f);
-        box.innerHTML += `<div class="card">${f.type.startsWith("video/") ? `<video src="${url}" controls style="width:100%;border-radius:8px;"></video>` : `<img src="${url}" style="width:100%;border-radius:8px;" />`}</div>`;
+        mediaItems.unshift({ id: `MED-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: f.name, isVideo: f.type.startsWith("video/"), url: URL.createObjectURL(f) });
       });
+      renderMediaItems();
     };
+
+    window.deleteMediaItem = id => {
+      mediaItems = mediaItems.filter(m => m.id !== id);
+      renderMediaItems();
+    };
+
+    function renderMediaItems() {
+      const box = document.getElementById("media-preview");
+      box.innerHTML = mediaItems.length ? mediaItems.map(m => `
+        <div class="card">
+          ${m.isVideo ? `<video src="${m.url}" controls style="width:100%;border-radius:8px;"></video>` : `<img src="${m.url}" alt="${esc(m.name)}" style="width:100%;border-radius:8px;" />`}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
+            <span class="muted">${esc(m.name)}</span>
+            <button class="btn-red" onclick="deleteMediaItem('${m.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("") : `<p class="muted">No media attached yet.</p>`;
+    }
 
     const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -1122,6 +1183,7 @@
 
       renderStaff();
       renderActivities();
+      renderMediaItems();
       updateAuthUi();
     }
 
@@ -1132,13 +1194,13 @@
 
     function renderActivities() {
       document.getElementById("activities-body").innerHTML = state.activities.length ? state.activities.map(a => {
-        const distText = typeof a.distanceMeters === "number" ? ` • ${a.proximity} (${a.distanceMeters}m)` : "";
+        const distText = typeof a.distanceMeters === "number" ? `${a.proximity} (${a.distanceMeters}m)` : "";
         const pillClass = a.proximity === "Not at location" ? "pill-danger" : String(a.status).startsWith("Completed") ? "pill-admin" : "pill-alert";
         return `
           <tr>
             <td>${esc(a.title)}</td>
             <td>${esc(a.staffCode)}</td>
-            <td>${esc(a.label)} (${a.lat}, ${a.lng})<div class="muted">${esc(distText.replace(/^ • /, ""))}</div></td>
+            <td>${esc(a.label)} (${a.lat}, ${a.lng})<div class="muted">${esc(distText)}</div></td>
             <td><span class="pill ${pillClass}">${esc(a.status)}</span></td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <select class="inline-input" onchange="updateActivityStatus('${a.id}',this.value)">
