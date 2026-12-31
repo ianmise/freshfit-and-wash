@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FreshFit Laundry, Shoes &amp; Clothes — Storefront &amp; CRM</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='22' font-weight='bold'%3EFF%3C/text%3E%3C/svg%3E"
+  />
 
   <link
     rel="stylesheet"
@@ -123,7 +128,7 @@
     }
     .product-card img {
       width: 100%;
-      height: 180px;
+      height: 190px;
       object-fit: cover;
       background: #0b1220;
     }
@@ -231,6 +236,8 @@
       background: rgba(15, 23, 42, 0.94);
       border-top: 2px solid var(--sky-accent);
     }
+    .footer a { color: #7dd3fc; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .hidden { display: none !important; }
   </style>
@@ -382,7 +389,7 @@
         <button class="tab-btn" id="tab-btn-requests" data-tab="requests" onclick="switchCrmTab('requests')">Client Requests (Admin)</button>
         <button class="tab-btn" id="tab-btn-inventory" data-tab="inventory" onclick="switchCrmTab('inventory')">Inventory &amp; Photos (Admin)</button>
         <button class="tab-btn" id="tab-btn-staff" data-tab="staff" onclick="switchCrmTab('staff')">Staff &amp; Codes</button>
-        <button class="tab-btn" data-tab="media" onclick="switchCrmTab('media')">Media Upload</button>
+        <button class="tab-btn" id="tab-btn-media" data-tab="media">Media Upload</button>
       </div>
 
       <div id="crm-tab-activities" class="card">
@@ -513,7 +520,9 @@
 
   <footer class="footer">
     FreshFit Laundry, Shoes &amp; Clothes • Juja, Kenya • Free delivery within Juja &amp; its environs<br />
-    Call: +254 700 000 000 • SMS: +254 700 000 000 • WhatsApp: +254 700 000 000
+    Call: <a href="tel:+254700000000">+254 700 000 000</a> •
+    SMS: <a href="sms:+254700000000">+254 700 000 000</a> •
+    WhatsApp: <a href="https://wa.me/254700000000" target="_blank" rel="noopener">+254 700 000 000</a>
   </footer>
 
   <!-- LOGIN MODAL -->
@@ -549,14 +558,14 @@
 
     const JUJA_CENTER = { lat: -1.0912, lng: 37.0117 };
 
-    // Paste your real Firebase Web App config from Firebase Console -> Project Settings -> General
     const firebaseConfig = {
-      apiKey: "PASTE_YOUR_REAL_API_KEY",
+      apiKey: "AIzaSyDZKHAzjHumXOjGdn6cWW5vg-5jIoK-3aA",
       authDomain: "freshfit-and-wash.firebaseapp.com",
       projectId: "freshfit-and-wash",
       storageBucket: "freshfit-and-wash.firebasestorage.app",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
+      messagingSenderId: "380259492672",
+      appId: "1:380259492672:web:68aea34e30193d6da590a5",
+      measurementId: "G-B83L2YFLPK"
     };
 
     const FAQS = [
@@ -578,18 +587,43 @@
       ["Do you handle bulk or recurring orders?", "Yes—students, households, and small teams can schedule recurring pickups and deliveries."]
     ];
 
-    function svgPlaceholder(label, bg) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="24" font-weight="bold">${label}</text></svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
+    const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=75";
 
     const DEFAULT_STATE = {
       lastEmployeeSeq: 0,
       inventory: [
-        { sku: "FF-001", name: "Sneaker Deep Clean", category: "Laundry", price: 650, stock: 100, photo: svgPlaceholder("SNEAKER CARE", "#0f766e") },
-        { sku: "FF-002", name: "Canvas & Leather Shoes", category: "Shoes", price: 2400, stock: 25, photo: svgPlaceholder("FRESH SHOES", "#0369a1") },
-        { sku: "FF-003", name: "Casual Hoodie & Denim Set", category: "Clothing", price: 1850, stock: 30, photo: svgPlaceholder("FRESH CLOTHES", "#6d28d9") },
-        { sku: "FF-004", name: "Duvet Cleaning", category: "Laundry", price: 550, stock: 80, photo: svgPlaceholder("DUVET WASH", "#15803d") }
+        {
+          sku: "FF-001",
+          name: "Sneaker Deep Clean",
+          category: "Laundry",
+          price: 650,
+          stock: 100,
+          photo: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=75"
+        },
+        {
+          sku: "FF-002",
+          name: "Canvas & Leather Shoes",
+          category: "Shoes",
+          price: 2400,
+          stock: 25,
+          photo: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=75"
+        },
+        {
+          sku: "FF-003",
+          name: "Casual Hoodie & Denim Set",
+          category: "Clothing",
+          price: 1850,
+          stock: 30,
+          photo: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=75"
+        },
+        {
+          sku: "FF-004",
+          name: "Duvet Cleaning",
+          category: "Laundry",
+          price: 550,
+          stock: 80,
+          photo: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=800&q=75"
+        }
       ],
       staff: [],
       activities: [],
@@ -609,13 +643,20 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("freshfit_state_v3");
-        if (raw) state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const raw = localStorage.getItem("freshfit_state_v5");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            inventory: Array.isArray(parsed.inventory) && parsed.inventory.length ? parsed.inventory : structuredClone(DEFAULT_STATE.inventory)
+          };
+        }
       } catch (_) {}
     }
 
     function saveLocalState() {
-      try { localStorage.setItem("freshfit_state_v3", JSON.stringify(state)); } catch (_) {}
+      try { localStorage.setItem("freshfit_state_v5", JSON.stringify(state)); } catch (_) {}
     }
 
     async function persistState() {
@@ -629,10 +670,6 @@
     async function initFirebase() {
       loadLocalState();
       const note = document.getElementById("auth-status-note");
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("PASTE_")) {
-        note.textContent = "Firebase web config needs your real apiKey/appId to load freshfit/authConfig.";
-        return;
-      }
       try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -645,7 +682,7 @@
           remoteAuthLoaded = true;
           note.textContent = remoteAuth.active
             ? "Connected to Firestore authConfig."
-            : "Firestore authConfig found, but 'active' is false.";
+            : "Firestore authConfig found, but 'active' is disabled.";
         } else {
           note.textContent = "Firestore document freshfit/authConfig not found.";
         }
@@ -730,7 +767,7 @@
         return;
       }
 
-      showToast(remoteAuthLoaded ? "Invalid credentials" : "Firebase authConfig not loaded yet—check apiKey in index.html", "error");
+      showToast("Invalid credentials", "error");
     };
 
     window.logout = () => {
@@ -814,7 +851,7 @@
       const file = document.getElementById("new-photo").files?.[0];
       if (!name) return showToast("Enter item name", "error");
 
-      const photo = file ? await fileToCompressedDataUrl(file) : svgPlaceholder(category.toUpperCase(), "#0284c7");
+      const photo = file ? await fileToCompressedDataUrl(file) : FALLBACK_PHOTO;
       state.inventory.unshift({ sku, name, category, price, stock, photo });
       await persistState();
       ["new-sku", "new-name", "new-price", "new-stock", "new-photo"].forEach(id => { document.getElementById(id).value = ""; });
@@ -860,7 +897,7 @@
       const delim = rows[0]?.includes("\t") ? "\t" : ",";
       state.inventory = rows.slice(1).map(line => {
         const c = line.split(delim).map(x => x.replace(/^"|"$/g, "").trim());
-        return { sku: c[0] || `FF-${Date.now()}`, name: c[1] || "Item", category: c[2] || "General", price: Number(c[3] || 0), stock: Number(c[4] || 0), photo: svgPlaceholder("FRESH", "#0284c7") };
+        return { sku: c[0] || `FF-${Date.now()}`, name: c[1] || "Item", category: c[2] || "General", price: Number(c[3] || 0), stock: Number(c[4] || 0), photo: FALLBACK_PHOTO };
       });
       await persistState();
       renderAll();
@@ -996,7 +1033,7 @@
     function renderCatalog() {
       document.getElementById("storefront-catalog-grid").innerHTML = state.inventory.map(i => `
         <div class="product-card">
-          <img src="${i.photo || svgPlaceholder("FRESH", "#0284c7")}" alt="${esc(i.name)}" />
+          <img src="${esc(i.photo || FALLBACK_PHOTO)}" onerror="this.src='${FALLBACK_PHOTO}'" alt="${esc(i.name)}" />
           <div class="product-body">
             <span class="pill" style="align-self:flex-start;">${esc(i.category)}</span>
             <strong>${esc(i.name)}</strong>
@@ -1018,7 +1055,7 @@
       if (session.role === "admin") {
         document.getElementById("crm-inventory-body").innerHTML = state.inventory.map((i, idx) => `
           <tr>
-            <td><img class="thumb-sm" src="${i.photo || svgPlaceholder("FRESH", "#0284c7")}" /></td>
+            <td><img class="thumb-sm" src="${esc(i.photo || FALLBACK_PHOTO)}" onerror="this.src='${FALLBACK_PHOTO}'" /></td>
             <td><input class="inline-input" value="${esc(i.sku)}" onchange="updateInventoryField(${idx},'sku',this.value)" /></td>
             <td><input class="inline-input" value="${esc(i.name)}" onchange="updateInventoryField(${idx},'name',this.value)" /></td>
             <td><input class="inline-input" value="${esc(i.category)}" onchange="updateInventoryField(${idx},'category',this.value)" /></td>
