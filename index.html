@@ -82,6 +82,7 @@
       font-weight: 600;
     }
     button:hover { background: #2c3b52; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
     .btn-green { background: var(--green); border-color: transparent; color: #fff; }
     .btn-green:hover { background: var(--green-hover); }
     .btn-red { background: var(--red); border-color: transparent; color: #fff; }
@@ -150,6 +151,23 @@
       object-fit: cover;
       border-radius: 8px;
       background: #0b1220;
+    }
+
+    .att-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .att-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
     }
 
     .password-wrap { position: relative; display: flex; align-items: center; }
@@ -230,7 +248,7 @@
       background: rgba(0, 0, 0, 0.72);
     }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .modal { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-height: 90vh; overflow-y: auto; }
 
     .toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
     .toast { padding: 11px 14px; border-radius: 10px; background: #0f172a; border: 1px solid var(--border); font-size: 0.9rem; }
@@ -410,7 +428,7 @@
         <button class="tab-btn" id="tab-btn-inventory" data-tab="inventory" onclick="switchCrmTab('inventory')">Inventory &amp; Photos (Admin)</button>
         <button class="tab-btn" id="tab-btn-expenses" data-tab="expenses" onclick="switchCrmTab('expenses')">Expenses Ledger (Admin)</button>
         <button class="tab-btn" id="tab-btn-staff" data-tab="staff" onclick="switchCrmTab('staff')">Staff &amp; Codes</button>
-        <button class="tab-btn" id="tab-btn-media" data-tab="media">Media Upload</button>
+        <button class="tab-btn" id="tab-btn-media" data-tab="media" onclick="switchCrmTab('media')">Media Upload</button>
       </div>
 
       <!-- ACTIVITIES & MAP -->
@@ -509,7 +527,6 @@
           <input id="new-photo" type="file" accept="image/*" onchange="previewNewItemPhoto(event)" />
         </div>
 
-        <!-- Preview + Delete before uploading -->
         <div id="new-photo-preview-box" class="preview-box hidden">
           <img id="new-photo-preview-img" src="" alt="Preview" />
           <div style="flex:1;">
@@ -560,35 +577,50 @@
         </div>
       </div>
 
-      <!-- STAFF -->
+      <!-- STAFF & CODES -->
       <div id="crm-tab-staff" class="card hidden">
         <h3>Staff &amp; Sequential Codes (LL- / SS- / CC-)</h3>
-        <div class="grid-3">
+        <div class="grid-4" style="margin-bottom:10px;">
           <input id="staff-name" placeholder="Full name" />
           <select id="staff-dept">
             <option value="LL">Laundry (LL-)</option>
             <option value="SS">Shoes (SS-)</option>
             <option value="CC">Clothing (CC-)</option>
           </select>
+          <input id="staff-email" type="email" placeholder="Email (Optional)" />
           <input id="staff-pass" placeholder="Password (default 1234)" />
         </div>
-        <div style="margin-top:10px; margin-bottom:14px;">
-          <button class="btn-green" onclick="createStaff()">Create Staff Code</button>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px;">
+          <input id="new-staff-attachment-input" type="file" multiple class="hidden" onchange="handleNewStaffAttachments(event)" />
+          <button type="button" class="btn-sky" onclick="document.getElementById('new-staff-attachment-input').click()">Add Attachments</button>
+          <button type="button" class="btn-green" onclick="createStaff()">Create Staff Code</button>
         </div>
+        <div id="new-staff-attachments-list" class="att-list" style="margin-bottom:14px;"></div>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Status</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Attachments</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
             <tbody id="staff-body"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- MEDIA -->
+      <!-- MEDIA UPLOAD -->
       <div id="crm-tab-media" class="card hidden">
         <h3>Photo / Video Proof Upload (Preview &amp; Delete)</h3>
         <div class="field">
           <label>Upload Photo or Video from Gallery/Device</label>
-          <input type="file" accept="image/*,video/*" multiple onchange="handleMediaFiles(event)" />
+          <input id="media-upload-input" type="file" accept="image/*,video/*" multiple onchange="handleMediaFiles(event)" />
         </div>
         <div id="media-preview" class="grid-3"></div>
       </div>
@@ -622,6 +654,17 @@
         <button onclick="closeLoginModal()">Cancel</button>
         <button class="btn-green" onclick="performLogin()">Continue</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ATTACHMENT PREVIEW MODAL -->
+  <div id="preview-modal" class="modal-backdrop" onclick="if(event.target===this)closePreviewModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="preview-modal-title" style="margin:0;">Attachment Preview</h3>
+        <button class="btn-sm" onclick="closePreviewModal()">Close</button>
+      </div>
+      <div id="preview-modal-body"></div>
     </div>
   </div>
 
@@ -679,7 +722,8 @@
       activities: [],
       requests: [],
       feedback: [],
-      notifications: []
+      notifications: [],
+      media: []
     };
 
     let db = null;
@@ -691,11 +735,11 @@
     let mapMarker = null;
     let bannerDismissed = false;
     let pendingNewPhotoDataUrl = "";
-    let mediaItems = [];
+    let pendingStaffAttachments = [];
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("freshfit_state_v7");
+        const raw = localStorage.getItem("freshfit_state_v8");
         if (raw) {
           const p = JSON.parse(raw);
           state = {
@@ -706,19 +750,23 @@
         }
       } catch (_) {}
     }
-    function saveLocalState() { try { localStorage.setItem("freshfit_state_v7", JSON.stringify(state)); } catch (_) {} }
+    function saveLocalState() { try { localStorage.setItem("freshfit_state_v8", JSON.stringify(state)); } catch (_) {} }
 
     async function persistState() {
       saveLocalState();
       if (!db) return;
       try {
-        // Keep payload under Firestore 1MB limit by compacting any huge photos
         const safeState = {
           ...state,
           inventory: (state.inventory || []).map(i => ({
             ...i,
             photo: typeof i.photo === "string" && i.photo.length > 260000 ? FALLBACK_PHOTO : i.photo
-          }))
+          })),
+          staff: (state.staff || []).map(s => ({
+            ...s,
+            attachments: (s.attachments || []).filter(a => typeof a.dataUrl === "string" && a.dataUrl.length < 300000)
+          })),
+          media: (state.media || []).filter(m => typeof m.dataUrl === "string" && m.dataUrl.length < 300000)
         };
         await setDoc(doc(db, "freshfit", "appState"), safeState, { merge: true });
       } catch (e) {
@@ -753,9 +801,7 @@
               if (session.role === "admin") maybeShowAdminBanner();
             }
           },
-          err => {
-            console.warn("Firestore listener paused (using local storage):", err.message);
-          }
+          err => console.warn("Firestore listener paused (using local storage):", err.message)
         );
       } catch (err) {
         note.textContent = `Auth config error: ${err.message}`;
@@ -775,17 +821,21 @@
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
+          if (file.type.startsWith("image/")) {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxW / img.width);
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.72));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          } else {
+            resolve(reader.result);
+          }
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
@@ -799,7 +849,6 @@
       document.getElementById("new-photo-preview-img").src = pendingNewPhotoDataUrl;
       document.getElementById("new-photo-preview-box").classList.remove("hidden");
     };
-
     window.clearNewItemPhoto = () => {
       pendingNewPhotoDataUrl = "";
       document.getElementById("new-photo").value = "";
@@ -824,12 +873,24 @@
         showToast("Signed in as Admin", "success");
         return;
       }
-      const staffMember = (state.staff || []).find(s => s.code.toLowerCase() === id.toLowerCase() && s.active !== false);
-      if (staffMember && pass === String(staffMember.password || "1234").trim()) {
-        session = { role: "staff", user: staffMember };
-        closeLoginModal(); updateAuthUi(); renderAll(); switchView("crm");
-        showToast(`Signed in as ${staffMember.code}`, "success");
-        return;
+
+      const staffMember = (state.staff || []).find(s => s.code.toLowerCase() === id.toLowerCase());
+      if (staffMember) {
+        const status = staffMember.status || (staffMember.active === false ? "Deactivated" : "Active");
+        if (status === "Deactivated") {
+          showToast("Invalid credentials", "error");
+          return;
+        }
+        if (status === "Inactive") {
+          showToast("You are inactive", "warn");
+          return;
+        }
+        if (pass === String(staffMember.password || "1234").trim()) {
+          session = { role: "staff", user: staffMember };
+          closeLoginModal(); updateAuthUi(); renderAll(); switchView("crm");
+          showToast(`Signed in as ${staffMember.code}`, "success");
+          return;
+        }
       }
       showToast("Invalid credentials", "error");
     };
@@ -907,15 +968,8 @@
       const location = document.getElementById("req-location").value.trim();
       const notes = document.getElementById("req-notes").value.trim();
 
-      state.requests.unshift({
-        id: `REQ-${Date.now()}`, type, item, qty, customerName, phone, email, location, notes,
-        followUp: "Call later", done: false, createdAt: now
-      });
-      state.notifications.unshift({
-        id: `NOTIF-${Date.now()}`, type,
-        message: `${type} request — Name: ${customerName} | Phone: ${phone}${email ? ` | Email: ${email}` : ""} | Place: ${location} (${qty}x ${item}).`,
-        read: false, createdAt: now
-      });
+      state.requests.unshift({ id: `REQ-${Date.now()}`, type, item, qty, customerName, phone, email, location, notes, followUp: "Call later", done: false, createdAt: now });
+      state.notifications.unshift({ id: `NOTIF-${Date.now()}`, type, message: `${type} request — Name: ${customerName} | Phone: ${phone}${email ? ` | Email: ${email}` : ""} | Place: ${location} (${qty}x ${item}).`, read: false, createdAt: now });
       bannerDismissed = false;
       await persistState();
       e.target.reset();
@@ -1003,6 +1057,156 @@
     };
     window.deleteExpense = async id => { if (session.role === "admin") { state.expenses = state.expenses.filter(e => e.id !== id); await persistState(); renderAll(); } };
 
+    // STAFF MANAGEMENT
+    window.handleNewStaffAttachments = async e => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      let added = 0;
+      for (const f of files) {
+        try {
+          const dataUrl = await fileToCompressedDataUrl(f, 800);
+          pendingStaffAttachments.push({
+            id: `ATT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: f.name,
+            type: f.type || "application/octet-stream",
+            dataUrl
+          });
+          added++;
+        } catch (_) {}
+      }
+      e.target.value = "";
+      renderNewStaffAttachments();
+      if (added > 0) showToast("Attachment added successfully", "success");
+      else showToast("Try again", "error");
+    };
+
+    window.removePendingStaffAttachment = id => {
+      pendingStaffAttachments = pendingStaffAttachments.filter(a => a.id !== id);
+      renderNewStaffAttachments();
+    };
+
+    function renderNewStaffAttachments() {
+      const box = document.getElementById("new-staff-attachments-list");
+      box.innerHTML = pendingStaffAttachments.map(a => `
+        <span class="att-chip">
+          <span>${esc(a.name)}</span>
+          <button class="btn-sm" onclick="previewAttachmentObj('${a.id}', 'pending')">Preview</button>
+          <button class="btn-sm btn-red" onclick="removePendingStaffAttachment('${a.id}')">Delete</button>
+        </span>
+      `).join("");
+    }
+
+    window.createStaff = async () => {
+      if (session.role !== "admin") return;
+      const name = document.getElementById("staff-name").value.trim();
+      if (!name) return showToast("Enter staff name", "error");
+      state.lastEmployeeSeq = (state.lastEmployeeSeq || 0) + 1;
+      const dept = document.getElementById("staff-dept").value;
+      const email = document.getElementById("staff-email").value.trim();
+      const pass = document.getElementById("staff-pass").value.trim() || "1234";
+      state.staff.push({
+        code: `${dept}-${String(state.lastEmployeeSeq).padStart(3, "0")}`,
+        name, dept, email, password: pass,
+        status: "Active",
+        active: true,
+        attachments: [...pendingStaffAttachments]
+      });
+      pendingStaffAttachments = [];
+      renderNewStaffAttachments();
+      document.getElementById("staff-name").value = "";
+      document.getElementById("staff-email").value = "";
+      document.getElementById("staff-pass").value = "";
+      await persistState();
+      renderStaff();
+      showToast("Staff code created", "success");
+    };
+
+    window.setStaffStatus = async (code, status) => {
+      if (session.role !== "admin") return;
+      const s = (state.staff || []).find(x => x.code === code);
+      if (!s) return;
+      s.status = status;
+      s.active = status === "Active";
+      await persistState();
+      renderStaff();
+      showToast(`${code} set to ${status}`, status === "Active" ? "success" : "warn");
+    };
+
+    window.resetStaffPassword = async code => {
+      if (session.role !== "admin") return;
+      const s = (state.staff || []).find(x => x.code === code);
+      if (!s) return;
+      const nextPass = prompt(`Enter new password for ${code} (${s.name}):`, "1234");
+      if (!nextPass || !nextPass.trim()) return;
+      s.password = nextPass.trim();
+      await persistState();
+      showToast(`Password reset for ${code}`, "success");
+    };
+
+    window.addStaffAttachment = async (code, e) => {
+      if (session.role !== "admin") return;
+      const s = (state.staff || []).find(x => x.code === code);
+      const files = [...(e.target.files || [])];
+      if (!s || !files.length) return showToast("Try again", "error");
+      s.attachments = s.attachments || [];
+      let added = 0;
+      for (const f of files) {
+        try {
+          const dataUrl = await fileToCompressedDataUrl(f, 800);
+          s.attachments.push({ id: `ATT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: f.name, type: f.type || "application/octet-stream", dataUrl });
+          added++;
+        } catch (_) {}
+      }
+      e.target.value = "";
+      await persistState();
+      renderStaff();
+      if (added > 0) showToast("Attachment added successfully", "success");
+      else showToast("Try again", "error");
+    };
+
+    window.deleteStaffAttachment = async (code, attId) => {
+      if (session.role !== "admin") return;
+      const s = (state.staff || []).find(x => x.code === code);
+      if (!s) return;
+      s.attachments = (s.attachments || []).filter(a => a.id !== attId);
+      await persistState();
+      renderStaff();
+      showToast("Attachment deleted", "success");
+    };
+
+    window.deleteStaff = async code => {
+      if (session.role !== "admin") return;
+      state.staff = (state.staff || []).filter(s => s.code !== code);
+      await persistState();
+      renderStaff();
+      showToast(`Deleted ${code}`, "success");
+    };
+
+    window.previewAttachmentObj = (attId, staffCode) => {
+      let att = null;
+      if (staffCode === "pending") att = pendingStaffAttachments.find(a => a.id === attId);
+      else {
+        const s = (state.staff || []).find(x => x.code === staffCode);
+        att = (s?.attachments || []).find(a => a.id === attId);
+      }
+      if (!att) return;
+      openPreviewModal(att.name, att.dataUrl, att.type);
+    };
+
+    function openPreviewModal(title, url, mime = "") {
+      document.getElementById("preview-modal-title").textContent = title;
+      const body = document.getElementById("preview-modal-body");
+      if (mime.startsWith("video/")) {
+        body.innerHTML = `<video src="${url}" controls style="width:100%;border-radius:10px;"></video>`;
+      } else if (mime.startsWith("image/") || url.startsWith("data:image/")) {
+        body.innerHTML = `<img src="${url}" alt="${esc(title)}" style="width:100%;border-radius:10px;" />`;
+      } else {
+        body.innerHTML = `<p class="muted">File attached: <strong>${esc(title)}</strong></p><a href="${url}" download="${esc(title)}" class="pill pill-admin">Download File</a>`;
+      }
+      document.getElementById("preview-modal").classList.add("open");
+    }
+    window.closePreviewModal = () => document.getElementById("preview-modal").classList.remove("open");
+
     function ensureMap() {
       if (session.role === "guest" || typeof L === "undefined") return;
       const el = document.getElementById("activity-map"); if (!el) return;
@@ -1071,44 +1275,56 @@
       }, () => showToast("GPS permission failed", "error"));
     };
 
-    window.createStaff = async () => {
-      if (session.role !== "admin") return;
-      const name = document.getElementById("staff-name").value.trim(); if (!name) return;
-      state.lastEmployeeSeq = (state.lastEmployeeSeq || 0) + 1;
-      const dept = document.getElementById("staff-dept").value;
-      state.staff.push({ code: `${dept}-${String(state.lastEmployeeSeq).padStart(3, "0")}`, name, dept, password: document.getElementById("staff-pass").value.trim() || "1234", active: true });
-      await persistState(); document.getElementById("staff-name").value = ""; renderStaff();
-    };
-
     window.requestMediaPermissions = async () => {
       let ok = false;
       for (const c of [{ video: true }, { audio: true }]) { try { const s = await navigator.mediaDevices.getUserMedia(c); s.getTracks().forEach(t => t.stop()); ok = true; } catch (_) {} }
       showToast(ok ? "Media permissions granted" : "Blocked by browser/OS; file upload still works", ok ? "success" : "error");
     };
 
-    window.handleMediaFiles = e => {
-      [...(e.target.files || [])].forEach(f => {
-        mediaItems.unshift({ id: `MED-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: f.name, isVideo: f.type.startsWith("video/"), url: URL.createObjectURL(f) });
-      });
+    window.handleMediaFiles = async e => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      state.media = state.media || [];
+      let added = 0;
+      for (const f of files) {
+        try {
+          const dataUrl = await fileToCompressedDataUrl(f, 800);
+          state.media.unshift({ id: `MED-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: f.name, type: f.type || "image/jpeg", dataUrl });
+          added++;
+        } catch (_) {}
+      }
+      e.target.value = "";
+      await persistState();
       renderMediaItems();
+      if (added > 0) showToast("Attachment added successfully", "success");
+      else showToast("Try again", "error");
     };
 
-    window.deleteMediaItem = id => {
-      mediaItems = mediaItems.filter(m => m.id !== id);
+    window.deleteMediaItem = async id => {
+      state.media = (state.media || []).filter(m => m.id !== id);
+      await persistState();
       renderMediaItems();
+      showToast("Media deleted", "success");
+    };
+
+    window.previewMediaItem = id => {
+      const m = (state.media || []).find(x => x.id === id);
+      if (m) openPreviewModal(m.name, m.dataUrl, m.type);
     };
 
     function renderMediaItems() {
       const box = document.getElementById("media-preview");
-      box.innerHTML = mediaItems.length ? mediaItems.map(m => `
+      const list = state.media || [];
+      box.innerHTML = list.length ? list.map(m => `
         <div class="card">
-          ${m.isVideo ? `<video src="${m.url}" controls style="width:100%;border-radius:8px;"></video>` : `<img src="${m.url}" alt="${esc(m.name)}" style="width:100%;border-radius:8px;" />`}
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
-            <span class="muted">${esc(m.name)}</span>
-            <button class="btn-red" onclick="deleteMediaItem('${m.id}')">Delete</button>
+          ${m.type.startsWith("video/") ? `<video src="${m.dataUrl}" controls style="width:100%;height:180px;object-fit:cover;border-radius:8px;"></video>` : `<img src="${m.dataUrl}" alt="${esc(m.name)}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;" />`}
+          <div style="margin-top:8px;"><strong>${esc(m.name)}</strong></div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn-sm btn-sky" onclick="previewMediaItem('${m.id}')">Preview</button>
+            <button class="btn-sm btn-red" onclick="deleteMediaItem('${m.id}')">Delete</button>
           </div>
         </div>
-      `).join("") : `<p class="muted">No media attached yet.</p>`;
+      `).join("") : `<p class="muted">No media uploaded yet.</p>`;
     }
 
     const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1188,8 +1404,51 @@
     }
 
     function renderStaff() {
-      document.getElementById("act-staff").innerHTML = state.staff.length ? state.staff.map(s => `<option value="${esc(s.code)}">${esc(s.code)} — ${esc(s.name)}</option>`).join("") : `<option value="LL-001">LL-001 — Default Staff</option>`;
-      document.getElementById("staff-body").innerHTML = state.staff.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td><td>${esc(s.dept)}</td><td>Active</td></tr>`).join("");
+      const activeStaff = (state.staff || []).filter(s => (s.status || (s.active === false ? "Deactivated" : "Active")) === "Active");
+      document.getElementById("act-staff").innerHTML = activeStaff.length
+        ? activeStaff.map(s => `<option value="${esc(s.code)}">${esc(s.code)} — ${esc(s.name)}</option>`).join("")
+        : `<option value="LL-001">LL-001 — Default Staff</option>`;
+
+      document.getElementById("staff-body").innerHTML = (state.staff || []).length
+        ? state.staff.map(s => {
+            const status = s.status || (s.active === false ? "Deactivated" : "Active");
+            const pillClass = status === "Active" ? "pill-admin" : status === "Inactive" ? "pill-alert" : "pill-danger";
+            const atts = s.attachments || [];
+            return `
+              <tr>
+                <td><strong>${esc(s.code)}</strong></td>
+                <td>${esc(s.name)}</td>
+                <td>${s.email ? esc(s.email) : `<span class="muted">—</span>`}</td>
+                <td>
+                  <div class="att-list">
+                    ${atts.map(a => `
+                      <span class="att-chip">
+                        <span>${esc(a.name)}</span>
+                        <button class="btn-sm" onclick="previewAttachmentObj('${a.id}','${esc(s.code)}')">Preview</button>
+                        <button class="btn-sm btn-red" onclick="deleteStaffAttachment('${esc(s.code)}','${a.id}')">Delete</button>
+                      </span>
+                    `).join("")}
+                  </div>
+                  <label class="pill" style="cursor:pointer;margin-top:6px;">
+                    + Add Attachments
+                    <input type="file" multiple class="hidden" onchange="addStaffAttachment('${esc(s.code)}',event)" />
+                  </label>
+                </td>
+                <td>
+                  <span class="pill ${pillClass}" style="margin-bottom:6px;">${esc(status)}</span>
+                  <select class="inline-input" onchange="setStaffStatus('${esc(s.code)}',this.value)">
+                    <option value="Active" ${status === "Active" ? "selected" : ""}>Active</option>
+                    <option value="Inactive" ${status === "Inactive" ? "selected" : ""}>Inactive</option>
+                    <option value="Deactivated" ${status === "Deactivated" ? "selected" : ""}>Deactivated</option>
+                  </select>
+                </td>
+                <td style="display:flex;flex-direction:column;gap:6px;">
+                  <button class="btn-sm btn-sky" onclick="resetStaffPassword('${esc(s.code)}')">Reset Password</button>
+                  <button class="btn-sm btn-red" onclick="deleteStaff('${esc(s.code)}')">Delete</button>
+                </td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="6" class="muted">No staff codes created yet.</td></tr>`;
     }
 
     function renderActivities() {
